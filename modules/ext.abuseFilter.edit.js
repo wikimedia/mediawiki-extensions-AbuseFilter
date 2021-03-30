@@ -542,6 +542,9 @@
 				// Display Ace editor
 				switchEditor();
 
+				// Allow customizing the editor, T273270
+				mw.hook( 'abuseFilter.configureAce' ).fire( filterEditor );
+
 				// Hide the syntax ok message when the text changes and sync dummy box
 				filterEditor.on( 'change', () => {
 					const $el = $( '#mw-abusefilter-syntaxresult' );
