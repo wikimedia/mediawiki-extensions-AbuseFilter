@@ -66,17 +66,17 @@ class ConsequencesFactory {
 
 	// Each class has its factory method for better type inference and static analysis
 
-	/**
-	 * @param Parameters $params
-	 * @param string $expiry
-	 * @param bool $preventsTalk
-	 * @return Block
-	 */
-	public function newBlock( Parameters $params, string $expiry, bool $preventsTalk ): Block {
+	public function newBlock(
+		Parameters $params,
+		string $expiry,
+		bool $preventsTalk,
+		bool $isAutoblocking
+	): Block {
 		return new Block(
 			$params,
 			$expiry,
 			$preventsTalk,
+			$isAutoblocking,
 			$this->blockUserFactory,
 			$this->unblockUserFactory,
 			$this->databaseBlockStore,

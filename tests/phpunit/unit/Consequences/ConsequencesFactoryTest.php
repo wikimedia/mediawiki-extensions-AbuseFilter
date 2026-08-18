@@ -62,7 +62,7 @@ class ConsequencesFactoryTest extends MediaWikiUnitTestCase {
 	}
 
 	public function testNewBlock() {
-		$this->getFactory()->newBlock( $this->createMock( Parameters::class ), '', false );
+		$this->getFactory()->newBlock( $this->createMock( Parameters::class ), '', false, true );
 		$this->addToAssertionCount( 1 );
 	}
 

@@ -241,7 +241,7 @@ class AbuseFilterViewEditTest extends SpecialPageTestBase {
 				'id' => '4',
 				'name' => 'Filter with a block',
 				'rules' => '1 = 0',
-				'actions' => [ 'block' => [ 'blocktalk', '3 hours', '9 days', 'autoblock' ] ],
+				'actions' => [ 'block' => [ 'blocktalk', '3 hours', '9 days', 'noAutoblock' ] ],
 			] ),
 			MutableFilter::newDefault()
 		);
@@ -254,6 +254,8 @@ class AbuseFilterViewEditTest extends SpecialPageTestBase {
 		// dropdown options come from the unexpanded ipboptions message. The talk page checkbox
 		// is filled in by the same parsing, so assert on that instead.
 		$this->assertSelectorMatchesOneElement( $html, 'input[name="wpFilterBlockTalk"][checked]' );
+		// A filter stored with noAutoblock should show the autoblock checkbox unchecked
+		$this->assertSelectorMatchesOneElement( $html, 'input[name="wpFilterBlockAutoblock"]:not([checked])' );
 	}
 
 	public function testViewEditUnrecoverableError() {

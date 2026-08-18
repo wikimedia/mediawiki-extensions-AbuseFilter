@@ -113,6 +113,11 @@ class SpecsFormatterTest extends MediaWikiUnitTestCase {
 			"abusefilter-block-anon{$colon}expiry-&lt;img src=x onerror=alert(document.cookie)&gt;,abusefilter-block" .
 				"-user{$colon}expiry-&lt;img src=x onerror=alert(document.cookie)&gt;,abusefilter-block-talk"
 		];
+		yield 'new block without autoblock' => [
+			'block',
+			[ 'blocktalk', '1 day', '1 week', 'noAutoblock' ],
+			"$baseBlock,abusefilter-block-talk,abusefilter-block-noautoblock"
+		];
 		yield 'throttle' => [
 			'throttle',
 			[ 'ignored', '42,163', 'ip,user', 'site' ],

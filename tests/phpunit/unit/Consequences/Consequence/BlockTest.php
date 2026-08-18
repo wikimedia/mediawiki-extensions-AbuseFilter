@@ -85,6 +85,7 @@ class BlockTest extends MediaWikiUnitTestCase {
 			$params,
 			$expiry,
 			$preventsTalkEdit = true,
+			$isAutoblocking = true,
 			$blockUserFactory,
 			$this->createNoOpMock( UnblockUserFactory::class ),
 			$this->createMock( DatabaseBlockStore::class ),
@@ -96,6 +97,48 @@ class BlockTest extends MediaWikiUnitTestCase {
 	}
 
 	/**
+	 * @dataProvider provideAutoblock
+	 */
+	public function testExecute_autoblock( bool $isAutoblocking ): void {
+		$target = new UserIdentityValue( 3, 'Some random user' );
+		$params = $this->getLocalFilterParams( $target );
+		$blockUser = $this->createMock( BlockUser::class );
+		$blockUser->method( 'placeBlockUnsafe' )->willReturn( Status::newGood() );
+		$blockUserFactory = $this->createMock( BlockUserFactory::class );
+		$blockUserFactory->expects( $this->once() )
+			->method( 'newBlockUser' )
+			->with(
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				$this->callback(
+					static fn ( array $options ) => $options['isAutoblocking'] === $isAutoblocking
+				)
+			)
+			->willReturn( $blockUser );
+
+		$block = new Block(
+			$params,
+			'1 day',
+			false,
+			$isAutoblocking,
+			$blockUserFactory,
+			$this->createNoOpMock( UnblockUserFactory::class ),
+			$this->createMock( DatabaseBlockStore::class ),
+			$this->getFilterUser(),
+			$this->getMsgLocalizer(),
+			new NullLogger()
+		);
+		$block->execute();
+	}
+
+	public static function provideAutoblock(): iterable {
+		yield 'autoblocking enabled' => [ true ];
+		yield 'autoblocking disabled' => [ false ];
+	}
+
+	/**
 	 * @dataProvider provideGetMessageParameters
 	 */
 	public function testGetMessage( callable $params ) {
@@ -104,6 +147,7 @@ class BlockTest extends MediaWikiUnitTestCase {
 			$params,
 			'0',
 			false,
+			true,
 			$this->createMock( BlockUserFactory::class ),
 			$this->createMock( UnblockUserFactory::class ),
 			$this->createMock( DatabaseBlockStore::class ),
@@ -112,6 +156,45 @@ class BlockTest extends MediaWikiUnitTestCase {
 			new NullLogger()
 		);
 		$this->doTestGetMessage( $block, $params, 'abusefilter-blocked-display' );
+	}
+
+	/**
+	 * @dataProvider provideGetMessageParameters
+	 */
+	public function testGetMessage_noAutoblock( callable $params ): void {
+		$params = $params( $this );
+		$block = new Block(
+			$params,
+			'0',
+			false,
+			false,
+			$this->createMock( BlockUserFactory::class ),
+			$this->createMock( UnblockUserFactory::class ),
+			$this->createMock( DatabaseBlockStore::class ),
+			$this->createMock( FilterUser::class ),
+			$this->getMsgLocalizer(),
+			new NullLogger()
+		);
+		$this->doTestGetMessage( $block, $params, 'abusefilter-blocked-display-noautoblock' );
+	}
+
+	public function testGetters() {
+		$params = $this->getLocalFilterParams( new UserIdentityValue( 3, 'Some random user' ) );
+		$block = new Block(
+			$params,
+			'1 day',
+			true,
+			false,
+			$this->createMock( BlockUserFactory::class ),
+			$this->createMock( UnblockUserFactory::class ),
+			$this->createMock( DatabaseBlockStore::class ),
+			$this->createMock( FilterUser::class ),
+			$this->getMsgLocalizer(),
+			new NullLogger()
+		);
+		$this->assertSame( $params, $block->getParameters() );
+		$this->assertTrue( $block->preventsTalkEdit() );
+		$this->assertFalse( $block->isAutoblocking() );
 	}
 
 	private function getUnblockUserFactory( $unblockCalls, $success = true ) {
@@ -141,6 +224,7 @@ class BlockTest extends MediaWikiUnitTestCase {
 			$params,
 			'0',
 			false,
+			true,
 			$this->createNoopMock( BlockUserFactory::class ),
 			$this->getUnblockUserFactory( $this->once() ),
 			$store,
@@ -163,6 +247,7 @@ class BlockTest extends MediaWikiUnitTestCase {
 			$params,
 			'0',
 			false,
+			true,
 			$this->createNoopMock( BlockUserFactory::class ),
 			$this->getUnblockUserFactory( $this->never() ),
 			$store,
@@ -188,6 +273,7 @@ class BlockTest extends MediaWikiUnitTestCase {
 			$params,
 			'0',
 			false,
+			true,
 			$this->createNoopMock( BlockUserFactory::class ),
 			$this->getUnblockUserFactory( $this->never() ),
 			$store,
@@ -213,6 +299,7 @@ class BlockTest extends MediaWikiUnitTestCase {
 			$params,
 			'0',
 			false,
+			true,
 			$this->createNoopMock( BlockUserFactory::class ),
 			$this->getUnblockUserFactory( $this->once(), false ),
 			$store,

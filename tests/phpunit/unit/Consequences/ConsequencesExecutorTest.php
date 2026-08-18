@@ -28,6 +28,9 @@ use Wikimedia\TestingAccessWrapper;
  * @covers \MediaWiki\Extension\AbuseFilter\Consequences\ConsequencesExecutor
  */
 class ConsequencesExecutorTest extends MediaWikiUnitTestCase {
+	/** @var bool Autoblocking flag passed to the most recent newBlock() call. */
+	private bool $lastBlockAutoblocking;
+
 	/**
 	 * Returns a ConsequencesFactory where:
 	 *  - all the ConsequenceDisablerConsequence's created will disable other consequences.
@@ -43,9 +46,15 @@ class ConsequencesExecutorTest extends MediaWikiUnitTestCase {
 		$throttle->method( 'shouldDisableOtherConsequences' )->willReturn( true );
 		$consFactory->method( 'newThrottle' )->willReturn( $throttle );
 		$consFactory->method( 'newBlock' )->willReturnCallback(
-			function ( Parameters $params, string $expiry, bool $preventsTalk ): Block {
+			function (
+				Parameters $params, string $expiry, bool $preventsTalk, bool $isAutoblocking
+			): Block {
+				$this->lastBlockAutoblocking = $isAutoblocking;
 				$block = $this->createMock( Block::class );
 				$block->method( 'getExpiry' )->willReturn( $expiry );
+				$block->method( 'getParameters' )->willReturn( $params );
+				$block->method( 'preventsTalkEdit' )->willReturn( $preventsTalk );
+				$block->method( 'isAutoblocking' )->willReturn( $isAutoblocking );
 				return $block;
 			}
 		);
@@ -114,6 +123,75 @@ class ConsequencesExecutorTest extends MediaWikiUnitTestCase {
 		$actual = $executor->getActualConsequencesToExecute( array_keys( $consequences ) );
 
 		$this->assertSame( '1 day', $actual[1]['block']->getExpiry() );
+	}
+
+	/**
+	 * @param string[] $blockParameters Stored parameters for the block action
+	 * @param bool $expected Whether autoblocking should be enabled
+	 *
+	 * @dataProvider provideBlockAutoblockParameters
+	 */
+	public function testBlockAutoblockParameter( array $blockParameters, bool $expected ): void {
+		$consequences = [ 1 => [ 'block' => $blockParameters ] ];
+		$executor = $this->getConsExecutor( $consequences );
+		$executor->getActualConsequencesToExecute( array_keys( $consequences ) );
+
+		$this->assertSame( $expected, $this->lastBlockAutoblocking );
+	}
+
+	public static function provideBlockAutoblockParameters(): iterable {
+		// Filters saved before the option existed have no fourth element, and autoblocking
+		// was unconditional then, so their behaviour must not change.
+		yield 'no fourth element, autoblocking stays on' => [
+			'blockParameters' => [ 'blocktalk', '1 day', '1 week' ],
+			'expected' => true,
+		];
+		yield 'autoblock requested' => [
+			'blockParameters' => [ 'blocktalk', '1 day', '1 week', 'autoblock' ],
+			'expected' => true,
+		];
+		yield 'autoblock disabled' => [
+			'blockParameters' => [ 'blocktalk', '1 day', '1 week', 'noAutoblock' ],
+			'expected' => false,
+		];
+	}
+
+	/**
+	 * @dataProvider provideDeduplicatedBlockAutoblock
+	 */
+	public function testDeduplicatedBlockAutoblock(
+		string $longerAutoblock,
+		string $shorterAutoblock,
+		bool $expected
+	): void {
+		$consequences = [
+			1 => [ 'block' => [ 'blocktalk', '1 week', '1 week', $longerAutoblock ] ],
+			2 => [ 'block' => [ 'blocktalk', '1 day', '1 day', $shorterAutoblock ] ],
+		];
+		$executor = $this->getConsExecutor( $consequences );
+		$actual = $executor->getActualConsequencesToExecute( array_keys( $consequences ) );
+
+		$this->assertArrayNotHasKey( 'block', $actual[2] );
+		$this->assertSame( '1 week', $actual[1]['block']->getExpiry() );
+		$this->assertSame( $expected, $actual[1]['block']->isAutoblocking() );
+	}
+
+	public static function provideDeduplicatedBlockAutoblock(): iterable {
+		yield 'only the shorter block autoblocks' => [
+			'longerAutoblock' => 'noAutoblock',
+			'shorterAutoblock' => 'autoblock',
+			'expected' => true,
+		];
+		yield 'only the longer block autoblocks' => [
+			'longerAutoblock' => 'autoblock',
+			'shorterAutoblock' => 'noAutoblock',
+			'expected' => true,
+		];
+		yield 'neither block autoblocks' => [
+			'longerAutoblock' => 'noAutoblock',
+			'shorterAutoblock' => 'noAutoblock',
+			'expected' => false,
+		];
 	}
 
 	/**

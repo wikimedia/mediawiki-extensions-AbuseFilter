@@ -1027,6 +1027,9 @@ class AbuseFilterViewEdit extends AbuseFilterView {
 						$config->get( 'AbuseFilterBlockDuration' );
 					$defaultUserDuration = $config->get( 'AbuseFilterBlockDuration' );
 				}
+				// Filters saved before this option existed have no fourth element, and
+				// autoblocking was unconditional then, so absence means enabled.
+				$autoblock = ( $parameters[3] ?? 'autoblock' ) === 'autoblock';
 				$suggestedBlocks = $this->getLanguage()->getBlockDurations( false );
 				$suggestedBlocks = self::normalizeBlocks( $suggestedBlocks );
 
@@ -1088,6 +1091,21 @@ class AbuseFilterViewEdit extends AbuseFilterView {
 
 					$blockOptions[] = $talkCheckbox;
 				}
+				$blockOptions[] =
+					new OOUI\FieldLayout(
+						new OOUI\CheckboxInputWidget( [
+							'name' => 'wpFilterBlockAutoblock',
+							'id' => 'mw-abusefilter-action-checkbox-autoblock',
+							'selected' => $autoblock,
+							'classes' => [ 'mw-abusefilter-action-checkbox' ],
+							'disabled' => $readOnly
+						]
+						),
+						[
+							'label' => $this->msg( 'abusefilter-edit-action-autoblock' )->text(),
+							'align' => 'left'
+						]
+					);
 				$blockOptions[] =
 					new OOUI\FieldLayout(
 						$anonDuration,
@@ -1450,6 +1468,8 @@ class AbuseFilterViewEdit extends AbuseFilterView {
 							? 'blocktalk' : 'noTalkBlockSet',
 						$request->getVal( 'wpBlockAnonDuration' ),
 						$request->getVal( 'wpBlockUserDuration' ),
+						$request->getCheck( 'wpFilterBlockAutoblock' )
+							? 'autoblock' : 'noAutoblock',
 					];
 				} elseif ( $action === 'disallow' ) {
 					$specMsg = $request->getVal( 'wpFilterDisallowMessage' );

@@ -96,15 +96,21 @@ class ConsequencesExecutor {
 		$anonBlockDuration = $this->options->get( 'AbuseFilterAnonBlockDuration' ) ?? $registeredBlockDuration;
 		foreach ( $consParams as $filter => $actions ) {
 			foreach ( $actions as $name => $parameters ) {
-				if ( $name === 'block' && count( $parameters ) < 3 ) {
-					// Old type with fixed expiry
-					$blockTalk = in_array( 'blocktalk', $parameters, true );
+				if ( $name === 'block' ) {
+					if ( count( $parameters ) < 3 ) {
+						// Old type with fixed expiry
+						$blockTalk = in_array( 'blocktalk', $parameters, true );
 
-					$consParams[$filter][$name] = [
-						$blockTalk ? 'blocktalk' : 'noTalkBlockSet',
-						$anonBlockDuration,
-						$registeredBlockDuration
-					];
+						$parameters = [
+							$blockTalk ? 'blocktalk' : 'noTalkBlockSet',
+							$anonBlockDuration,
+							$registeredBlockDuration
+						];
+					}
+					// Filters saved before the autoblock option existed have no fourth element,
+					// and autoblocking was unconditional then, so absence means enabled.
+					$parameters[3] ??= 'autoblock';
+					$consParams[$filter][$name] = $parameters;
 				}
 			}
 		}
@@ -127,7 +133,8 @@ class ConsequencesExecutor {
 				if ( $name === 'block' ) {
 					$consParams[$filter][$name] = [
 						'expiry' => $isNamed ? $parameters[2] : $parameters[1],
-						'blocktalk' => $parameters[0] === 'blocktalk'
+						'blocktalk' => $parameters[0] === 'blocktalk',
+						'autoblock' => $parameters[3] === 'autoblock'
 					];
 				}
 			}
@@ -221,6 +228,8 @@ class ConsequencesExecutor {
 	private function deduplicateConsequences( array $consByFilter ): array {
 		// Keep track of the longest block
 		$maxBlock = [ 'id' => null, 'expiry' => -1, 'cons' => null ];
+		// Only one block is placed, so remember whether any of them autoblocks
+		$anyAutoblock = false;
 
 		foreach ( $consByFilter as $filter => $actions ) {
 			foreach ( $actions as $name => $cons ) {
@@ -231,6 +240,7 @@ class ConsequencesExecutor {
 						);
 					}
 					$expiry = $cons->getExpiry();
+					$anyAutoblock = $anyAutoblock || $cons->isAutoblocking();
 					$parsedExpiry = BlockUser::parseExpiryInput( $expiry );
 					if (
 						$maxBlock['expiry'] === -1 ||
@@ -249,7 +259,16 @@ class ConsequencesExecutor {
 		}
 
 		if ( $maxBlock['id'] !== null ) {
-			$consByFilter[$maxBlock['id']]['block'] = $maxBlock['cons'];
+			$block = $maxBlock['cons'];
+			if ( $anyAutoblock && !$block->isAutoblocking() ) {
+				$block = $this->consFactory->newBlock(
+					$block->getParameters(),
+					$block->getExpiry(),
+					$block->preventsTalkEdit(),
+					true
+				);
+			}
+			$consByFilter[$maxBlock['id']]['block'] = $block;
 		}
 
 		return $consByFilter;
@@ -319,7 +338,8 @@ class ConsequencesExecutor {
 				return $this->consFactory->newBlock(
 					$baseConsParams,
 					$rawParams['expiry'],
-					$rawParams['blocktalk']
+					$rawParams['blocktalk'],
+					$rawParams['autoblock']
 				);
 			case 'tag':
 				return $this->consFactory->newTag( $baseConsParams, $rawParams );

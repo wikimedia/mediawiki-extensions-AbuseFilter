@@ -67,6 +67,9 @@ class SpecsFormatter {
 			if ( $parameters[0] === 'blocktalk' ) {
 				$messages[] = $this->messageLocalizer->msg( 'abusefilter-block-talk' )->escaped();
 			}
+			if ( ( $parameters[3] ?? 'autoblock' ) !== 'autoblock' ) {
+				$messages[] = $this->messageLocalizer->msg( 'abusefilter-block-noautoblock' )->escaped();
+			}
 			$displayAction = $lang->commaList( $messages );
 		} elseif ( $action === 'throttle' ) {
 			array_shift( $parameters );

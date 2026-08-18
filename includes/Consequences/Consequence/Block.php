@@ -21,6 +21,7 @@ class Block extends BlockingConsequence implements ReversibleConsequence {
 		Parameters $params,
 		string $expiry,
 		private readonly bool $preventTalkEdit,
+		private readonly bool $isAutoblocking,
 		BlockUserFactory $blockUserFactory,
 		private readonly UnblockUserFactory $unblockUserFactory,
 		private readonly DatabaseBlockStore $databaseBlockStore,
@@ -40,7 +41,7 @@ class Block extends BlockingConsequence implements ReversibleConsequence {
 			$this->parameters->getFilter()->getID(),
 			$this->parameters->getUser()->getName(),
 			$this->expiry,
-			true,
+			$this->isAutoblocking,
 			$this->preventTalkEdit
 		);
 		// TODO: Should we reblock in case of partial blocks? At that point we could return
@@ -72,7 +73,9 @@ class Block extends BlockingConsequence implements ReversibleConsequence {
 	public function getMessage(): array {
 		$filter = $this->parameters->getFilter();
 		return [
-			'abusefilter-blocked-display',
+			$this->isAutoblocking
+				? 'abusefilter-blocked-display'
+				: 'abusefilter-blocked-display-noautoblock',
 			$filter->getName(),
 			GlobalNameUtils::buildGlobalName( $filter->getID(), $this->parameters->getIsGlobalFilter() )
 		];
@@ -84,5 +87,20 @@ class Block extends BlockingConsequence implements ReversibleConsequence {
 	 */
 	public function getExpiry(): string {
 		return $this->expiry;
+	}
+
+	/** @internal */
+	public function getParameters(): Parameters {
+		return $this->parameters;
+	}
+
+	/** @internal */
+	public function preventsTalkEdit(): bool {
+		return $this->preventTalkEdit;
+	}
+
+	/** @internal */
+	public function isAutoblocking(): bool {
+		return $this->isAutoblocking;
 	}
 }

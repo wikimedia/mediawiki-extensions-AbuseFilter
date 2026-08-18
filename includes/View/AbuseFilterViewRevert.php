@@ -343,7 +343,7 @@ class AbuseFilterViewRevert extends AbuseFilterView {
 
 		switch ( $action ) {
 			case 'block':
-				return $this->consequencesFactory->newBlock( $params, '', false );
+				return $this->consequencesFactory->newBlock( $params, '', false, true );
 			case 'blockautopromote':
 				$duration = $this->getConfig()->get( 'AbuseFilterBlockAutopromoteDuration' ) * 86400;
 				return $this->consequencesFactory->newBlockAutopromote( $params, $duration );
