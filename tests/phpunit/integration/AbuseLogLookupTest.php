@@ -2,6 +2,7 @@
 
 namespace MediaWiki\Extension\AbuseFilter\Tests\Integration;
 
+use AbuseFilterAuthorityTrait;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterServices;
 use MediaWiki\Extension\AbuseFilter\AbuseLogLookup;
 use MediaWiki\Extension\AbuseFilter\Filter\Flags;
@@ -18,11 +19,18 @@ use MediaWikiIntegrationTestCase;
  * @covers \MediaWiki\Extension\AbuseFilter\AbuseLogLookup
  */
 class AbuseLogLookupTest extends MediaWikiIntegrationTestCase {
-
+	use AbuseFilterAuthorityTrait;
 	use MockAuthorityTrait;
 	use FilterFromSpecsTestTrait;
 
 	private int $publicFilterId;
+
+	/**
+	 * @inheritDoc
+	 */
+	public function addDBDataOnce(): void {
+		self::initializeAbuseFilterAuthorities();
+	}
 
 	private function getSubjectUnderTest(): AbuseLogLookup {
 		return $this->getServiceContainer()->getService( AbuseLogLookup::SERVICE_NAME );
@@ -31,9 +39,8 @@ class AbuseLogLookupTest extends MediaWikiIntegrationTestCase {
 	public function testGetHitCountsExcludesSuppressedEntriesWithoutPermission(): void {
 		[ $userWithHits, $userWithOneHit, $userWithoutHits ] = $this->createAbuseFilterHitData();
 
-		$authority = $this->mockRegisteredAuthorityWithPermissions( [ 'abusefilter-log' ] );
 		$counts = $this->getSubjectUnderTest()->getHitCountsForUsers(
-			$authority,
+			self::$authorityCanViewPublic,
 			[ $userWithHits, $userWithOneHit, $userWithoutHits ]
 		);
 
@@ -50,20 +57,18 @@ class AbuseLogLookupTest extends MediaWikiIntegrationTestCase {
 	public function testGetHitCountsIncludesSuppressedEntriesWithPermission(): void {
 		[ $userWithHits ] = $this->createAbuseFilterHitData();
 
-		$authority = $this->mockRegisteredAuthorityWithPermissions(
-			[ 'abusefilter-log', 'abusefilter-hidden-log' ]
+		$counts = $this->getSubjectUnderTest()->getHitCountsForUsers(
+			self::$authorityCanViewSuppressed, [ $userWithHits ]
 		);
-		$counts = $this->getSubjectUnderTest()->getHitCountsForUsers( $authority, [ $userWithHits ] );
 
 		$this->assertSame( [ $userWithHits->getName() => 3 ], $counts );
 	}
 
 	public function testGetHitCountForUserWithoutHits(): void {
-		$authority = $this->mockRegisteredAuthorityWithPermissions( [ 'abusefilter-log' ] );
 		$user = $this->getMutableTestUser()->getUserIdentity();
 		$this->assertSame(
 			[ $user->getName() => 0 ],
-			$this->getSubjectUnderTest()->getHitCountsForUsers( $authority, [ $user ] )
+			$this->getSubjectUnderTest()->getHitCountsForUsers( self::$authorityCanViewPublic, [ $user ] )
 		);
 	}
 
@@ -83,17 +88,11 @@ class AbuseLogLookupTest extends MediaWikiIntegrationTestCase {
 		$sut = $this->getSubjectUnderTest();
 		$this->assertSame(
 			[ $userWithHits->getName() => 2 ],
-			$sut->getHitCountsForUsers(
-				$this->mockRegisteredAuthorityWithPermissions( [ 'abusefilter-log' ] ),
-				[ $userWithHits ]
-			)
+			$sut->getHitCountsForUsers( self::$authorityCanViewPublic, [ $userWithHits ] )
 		);
 		$this->assertSame(
-			[ $userWithHits->getName() => 4 ],
-			$sut->getHitCountsForUsers(
-				$this->mockRegisteredAuthorityWithPermissions( [ 'abusefilter-log', 'viewsuppressed' ] ),
-				[ $userWithHits ]
-			)
+			[ $userWithHits->getName() => 5 ],
+			$sut->getHitCountsForUsers( self::$authorityCanViewSuppressed, [ $userWithHits ] )
 		);
 	}
 
@@ -111,10 +110,9 @@ class AbuseLogLookupTest extends MediaWikiIntegrationTestCase {
 			->caller( __METHOD__ )
 			->execute();
 
-		$authority = $this->mockRegisteredAuthorityWithPermissions( [ 'abusefilter-log' ] );
 		$this->assertSame(
 			[ $userWithHits->getName() => 3 ],
-			$this->getSubjectUnderTest()->getHitCountsForUsers( $authority, [ $userWithHits ] )
+			$this->getSubjectUnderTest()->getHitCountsForUsers( self::$authorityCanViewPublic, [ $userWithHits ] )
 		);
 	}
 
@@ -130,10 +128,9 @@ class AbuseLogLookupTest extends MediaWikiIntegrationTestCase {
 			->caller( __METHOD__ )
 			->execute();
 
-		$authority = $this->mockRegisteredAuthorityWithPermissions( [ 'abusefilter-log' ] );
 		$this->assertSame(
 			[ $userWithHits->getName() => 2 ],
-			$this->getSubjectUnderTest()->getHitCountsForUsers( $authority, [ $userWithHits ] )
+			$this->getSubjectUnderTest()->getHitCountsForUsers( self::$authorityCanViewPublic, [ $userWithHits ] )
 		);
 	}
 

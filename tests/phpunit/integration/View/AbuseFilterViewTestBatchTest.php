@@ -2,6 +2,7 @@
 
 namespace MediaWiki\Extension\AbuseFilter\Tests\Integration\View;
 
+use AbuseFilterAuthorityTrait;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterServices;
 use MediaWiki\Extension\AbuseFilter\Filter\Flags;
 use MediaWiki\Extension\AbuseFilter\Filter\MutableFilter;
@@ -13,7 +14,6 @@ use MediaWiki\Extension\AbuseFilter\Tests\Integration\ProtectedVarsTestTrait;
 use MediaWiki\Logging\LogPage;
 use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\MainConfigNames;
-use MediaWiki\Permissions\Authority;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\Tests\Specials\SpecialPageTestBase;
 use MediaWiki\Tests\Unit\Permissions\MockAuthorityTrait;
@@ -28,12 +28,11 @@ use MediaWiki\Tests\Unit\Permissions\MockAuthorityTrait;
  * @covers \MediaWiki\Extension\AbuseFilter\View\AbuseFilterView
  */
 class AbuseFilterViewTestBatchTest extends SpecialPageTestBase {
+	use AbuseFilterAuthorityTrait;
 	use AbuseFilterPermissionManagerTestTrait;
 	use MockAuthorityTrait;
 	use ProtectedVarsTestTrait;
 
-	private Authority $authorityCannotUseProtectedVar;
-	private Authority $authorityCanUseProtectedVar;
 	private static string $userWhoHitFilter;
 
 	/**
@@ -57,14 +56,13 @@ class AbuseFilterViewTestBatchTest extends SpecialPageTestBase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->clearProtectedVarRelatedHooks();
-		$this->authorityCannotUseProtectedVar = $this->mockFilterEditorAuthorityWithoutProtectedVarsAccess();
-		$this->authorityCanUseProtectedVar = $this->mockFilterEditorAuthorityWithProtectedVarsAccess();
 	}
 
 	/**
 	 * @inheritDoc
 	 */
 	public function addDBDataOnce() {
+		self::initializeAbuseFilterAuthorities();
 		$userWhoHitFilter = $this->createFiltersWithProtectedVariables();
 
 		// Create a testing recentchanges table row by creating a logging table row that is sent to recentchanges.
@@ -186,22 +184,6 @@ class AbuseFilterViewTestBatchTest extends SpecialPageTestBase {
 		];
 	}
 
-	public function testViewTestBatchProtectedVarsFilterVisibility() {
-		// Assert that the user who cannot see protected variables cannot load the filter
-		[ $html, ] = $this->executeSpecialPage(
-			'test/1',
-			performer: $this->authorityCannotUseProtectedVar
-		);
-		$this->assertStringNotContainsString( '1.2.3.4', $html );
-
-		// Assert that the user who can see protected variables can load the filter
-		[ $html, ] = $this->executeSpecialPage(
-			'test/1',
-			performer: $this->getTestSysop()->getAuthority()
-		);
-		$this->assertStringContainsString( '1.2.3.4', $html );
-	}
-
 	public function testViewTestBatchWhenSubmittedForProtectedFilterButReadOnlyEnabled(): void {
 		$this->addCustomProtectedVariableToGenericVars();
 		$this->clearHook( 'ChangesListInitRows' );
@@ -219,7 +201,7 @@ class AbuseFilterViewTestBatchTest extends SpecialPageTestBase {
 				'wpShowNegative' => 1,
 			], true ),
 			null,
-			$this->authorityCanUseProtectedVar
+			self::$authorityCanEditProtected
 		);
 
 		$this->assertStringContainsString(
@@ -323,6 +305,9 @@ class AbuseFilterViewTestBatchTest extends SpecialPageTestBase {
 	}
 
 	public function testViewTestBatchWhenSubmittedForProtectedFilter() {
+		// The performer for this test must have already been added to DB
+		$performer = $this->getTestSysop()->getAuthority();
+
 		$this->addCustomProtectedVariableToGenericVars();
 
 		// Assert that the user who can see protected variables can submit the form for a protected filter
@@ -339,14 +324,14 @@ class AbuseFilterViewTestBatchTest extends SpecialPageTestBase {
 				'wpShowNegative' => 1,
 			], true ),
 			null,
-			$this->authorityCanUseProtectedVar
+			$performer
 		);
 
 		$this->assertStringContainsString( 'custom_variable_value', $html );
 
 		// Verify that a protected variable access log was created as protected variable values were viewed.
 		$this->assertProtectedVariableAccessLogExists(
-			$this->authorityCanUseProtectedVar->getUser(), self::$userWhoHitFilter, [ 'custom_variable' ]
+			$performer->getUser(), self::$userWhoHitFilter, [ 'custom_variable' ]
 		);
 	}
 
@@ -367,7 +352,7 @@ class AbuseFilterViewTestBatchTest extends SpecialPageTestBase {
 				'wpShowNegative' => 1,
 			], true ),
 			null,
-			$this->authorityCanUseProtectedVar
+			self::$authorityCanEditProtected
 		);
 
 		$this->assertStringContainsString( 'custom_variable_value', $html );

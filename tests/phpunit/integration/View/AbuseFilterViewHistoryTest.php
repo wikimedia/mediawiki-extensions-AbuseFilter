@@ -2,14 +2,13 @@
 
 namespace MediaWiki\Extension\AbuseFilter\Tests\Integration\View;
 
+use AbuseFilterAuthorityTrait;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionStatus;
 use MediaWiki\Extension\AbuseFilter\ServiceNames;
 use MediaWiki\Extension\AbuseFilter\Special\SpecialAbuseFilter;
 use MediaWiki\Extension\AbuseFilter\Tests\Integration\ProtectedVarsTestTrait;
 use MediaWiki\Html\Html;
 use MediaWiki\Language\RawMessage;
-use MediaWiki\Permissions\Authority;
-use MediaWiki\Request\FauxRequest;
 use MediaWiki\Tests\Specials\SpecialPageTestBase;
 use Wikimedia\Parsoid\DOM\Document;
 use Wikimedia\Parsoid\Ext\DOMUtils;
@@ -24,10 +23,8 @@ use Wikimedia\Parsoid\Ext\DOMUtils;
  * @covers \MediaWiki\Extension\AbuseFilter\View\AbuseFilterView
  */
 class AbuseFilterViewHistoryTest extends SpecialPageTestBase {
+	use AbuseFilterAuthorityTrait;
 	use ProtectedVarsTestTrait;
-
-	private Authority $authorityCannotUseProtectedVar;
-	private Authority $authorityCanUseProtectedVar;
 
 	/**
 	 * @inheritDoc
@@ -50,23 +47,20 @@ class AbuseFilterViewHistoryTest extends SpecialPageTestBase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->clearProtectedVarRelatedHooks();
-		$this->authorityCannotUseProtectedVar = $this->mockFilterEditorAuthorityWithoutProtectedVarsAccess();
-		$this->authorityCanUseProtectedVar = $this->mockFilterEditorAuthorityWithProtectedVarsAccess();
 	}
 
 	/**
 	 * @inheritDoc
 	 */
 	public function addDBDataOnce() {
+		self::initializeAbuseFilterAuthorities();
 		$this->createFiltersWithProtectedVariables();
 	}
 
 	public function testViewHistoryForProtectedFilterWhenUserLacksAuthority() {
 		[ $html, ] = $this->executeSpecialPage(
 			'history/1',
-			new FauxRequest(),
-			null,
-			$this->authorityCannotUseProtectedVar
+			performer: self::$authorityCanViewPublic
 		);
 
 		$this->assertStringContainsString(
@@ -89,7 +83,7 @@ class AbuseFilterViewHistoryTest extends SpecialPageTestBase {
 			}
 		);
 
-		[ $html, ] = $this->executeSpecialPage( 'history/1', performer: $this->authorityCanUseProtectedVar );
+		[ $html, ] = $this->executeSpecialPage( 'history/1', performer: self::$authorityCanViewProtected );
 
 		$this->assertStringContainsString(
 			'(abusefilter-history-error-protected:',
@@ -144,7 +138,7 @@ class AbuseFilterViewHistoryTest extends SpecialPageTestBase {
 	public function testViewHistoryWhenFilteringForSpecificFilter() {
 		[ $html, ] = $this->executeSpecialPage(
 			'history/1',
-			performer: $this->authorityCanUseProtectedVar
+			performer: self::$authorityCanViewProtected
 		);
 		$htmlDoc = DOMUtils::parseHTML( $html );
 
@@ -197,7 +191,7 @@ class AbuseFilterViewHistoryTest extends SpecialPageTestBase {
 	public function testViewHistoryHidesProtectedFiltersWhenUserLacksPermissions() {
 		[ $html, ] = $this->executeSpecialPage(
 			'history',
-			performer: $this->authorityCannotUseProtectedVar
+			performer: self::$authorityCanViewPublic
 		);
 
 		$this->verifyHistorySearchFormFields( $html );

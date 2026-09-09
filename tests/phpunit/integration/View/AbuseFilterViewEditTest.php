@@ -2,6 +2,7 @@
 
 namespace MediaWiki\Extension\AbuseFilter\Tests\Integration\View;
 
+use AbuseFilterAuthorityTrait;
 use Generator;
 use MediaWiki\Block\DatabaseBlock;
 use MediaWiki\Context\RequestContext;
@@ -34,6 +35,7 @@ use Wikimedia\Rdbms\IDBAccessObject;
  * @covers \MediaWiki\Extension\AbuseFilter\View\AbuseFilterView
  */
 class AbuseFilterViewEditTest extends SpecialPageTestBase {
+	use AbuseFilterAuthorityTrait;
 	use MockAuthorityTrait;
 	use ProtectedVarsTestTrait;
 
@@ -94,6 +96,7 @@ class AbuseFilterViewEditTest extends SpecialPageTestBase {
 	 */
 	public function addDBDataOnce() {
 		$this->enableAllFilterActions();
+		self::initializeAbuseFilterAuthorities();
 		$this->createFiltersWithProtectedVariables();
 
 		$filterStore = AbuseFilterServices::getFilterStore();
@@ -279,7 +282,7 @@ class AbuseFilterViewEditTest extends SpecialPageTestBase {
 	 */
 	public function testViewEditForBadFilter( string $subPage ) {
 		[ $html, ] = $this->executeSpecialPage(
-			$subPage, performer: $this->getTestSysop()->getAuthority()
+			$subPage, performer: self::$authorityCanEditAll
 		);
 
 		$this->assertStringContainsString(
@@ -428,10 +431,7 @@ class AbuseFilterViewEditTest extends SpecialPageTestBase {
 	}
 
 	public function testViewEditProtectedVarsCheckboxPresentForProtectedFilter() {
-		[ $html, ] = $this->executeSpecialPage(
-			'1',
-			performer: $this->getTestSysop()->getAuthority()
-		);
+		[ $html, ] = $this->executeSpecialPage( '1', performer: self::$authorityCanEditProtected );
 
 		$this->assertStringNotContainsString(
 			'abusefilter-edit-protected-help-message',
@@ -457,10 +457,7 @@ class AbuseFilterViewEditTest extends SpecialPageTestBase {
 			}
 		);
 
-		[ $html, ] = $this->executeSpecialPage(
-			'1',
-			performer: $this->getTestSysop()->getAuthority()
-		);
+		[ $html, ] = $this->executeSpecialPage( '1', performer: self::$authorityCanEditProtected );
 
 		$this->assertStringContainsString(
 			'(abusefilter-error-cannot-view:',
@@ -471,10 +468,8 @@ class AbuseFilterViewEditTest extends SpecialPageTestBase {
 	}
 
 	public function testViewEditProtectedVarsCheckboxAbsentForUnprotectedFilter() {
-		[ $html, ] = $this->executeSpecialPage(
-			'2',
-			performer: $this->getTestSysop()->getAuthority()
-		);
+		[ $html, ] = $this->executeSpecialPage( '2', performer: self::$authorityCanEditProtected );
+
 		$this->assertStringNotContainsString(
 			'abusefilter-edit-protected',
 			$html,
@@ -820,9 +815,7 @@ class AbuseFilterViewEditTest extends SpecialPageTestBase {
 				)
 			], true ),
 			null,
-			$this->mockRegisteredAuthorityWithPermissions( [
-				'abusefilter-view', 'abusefilter-modify'
-			] )
+			self::$authorityCanEditPrivate
 		);
 
 		$this->assertStringContainsString( '(abusefilter-import-actions-removed:', $html );

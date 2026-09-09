@@ -2,6 +2,7 @@
 
 namespace MediaWiki\Extension\AbuseFilter\Tests\Integration\View;
 
+use AbuseFilterAuthorityTrait;
 use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionStatus;
 use MediaWiki\Extension\AbuseFilter\CentralDBNotAvailableException;
@@ -15,7 +16,6 @@ use MediaWiki\Logging\LogPage;
 use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Permissions\Authority;
-use MediaWiki\Request\FauxRequest;
 use MediaWiki\Tests\Specials\SpecialPageTestBase;
 use Wikimedia\Parsoid\Ext\DOMUtils;
 
@@ -30,11 +30,10 @@ use Wikimedia\Parsoid\Ext\DOMUtils;
  * @covers \MediaWiki\Extension\AbuseFilter\Special\SpecialAbuseFilter
  */
 class AbuseFilterViewExamineTest extends SpecialPageTestBase {
+	use AbuseFilterAuthorityTrait;
 	use AbuseFilterPermissionManagerTestTrait;
 	use ProtectedVarsTestTrait;
 
-	private Authority $authorityCannotUseProtectedVar;
-	private Authority $authorityCanUseProtectedVar;
 	private static int $recentChangeId;
 	private static string $userWhoHitFilter;
 
@@ -59,14 +58,13 @@ class AbuseFilterViewExamineTest extends SpecialPageTestBase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->clearProtectedVarRelatedHooks();
-		$this->authorityCannotUseProtectedVar = $this->mockFilterEditorAuthorityWithoutProtectedVarsAccess();
-		$this->authorityCanUseProtectedVar = $this->mockFilterEditorAuthorityWithProtectedVarsAccess();
 	}
 
 	/**
 	 * @inheritDoc
 	 */
 	public function addDBDataOnce() {
+		self::initializeAbuseFilterAuthorities();
 		$userWhoHitFilter = $this->createFiltersWithProtectedVariables();
 
 		// Create a testing recentchanges table row by creating a logging table row that is sent to recentchanges.
@@ -107,9 +105,7 @@ class AbuseFilterViewExamineTest extends SpecialPageTestBase {
 	public function testViewExamineForLogEntryWithMissingId() {
 		[ $html, ] = $this->executeSpecialPage(
 			'examine/log/1234',
-			new FauxRequest(),
-			null,
-			$this->authorityCannotUseProtectedVar
+			performer: self::$authorityCanViewAll
 		);
 
 		$this->verifyHasExamineIntroMessage( $html );
@@ -123,9 +119,7 @@ class AbuseFilterViewExamineTest extends SpecialPageTestBase {
 	public function testViewExamineForLogEntryWhereUserCannotSeeTheFilter() {
 		[ $html, ] = $this->executeSpecialPage(
 			'examine/log/1',
-			new FauxRequest(),
-			null,
-			$this->authorityCannotUseProtectedVar
+			performer: self::$authorityCanEditPrivate
 		);
 
 		$this->verifyHasExamineIntroMessage( $html );
@@ -148,7 +142,7 @@ class AbuseFilterViewExamineTest extends SpecialPageTestBase {
 			}
 		);
 
-		[ $html, ] = $this->executeSpecialPage( 'examine/log/1', performer: $this->authorityCanUseProtectedVar );
+		[ $html, ] = $this->executeSpecialPage( 'examine/log/1', performer: self::$authorityCanViewProtected );
 
 		$this->verifyHasExamineIntroMessage( $html );
 		$this->assertStringContainsString(
@@ -172,7 +166,7 @@ class AbuseFilterViewExamineTest extends SpecialPageTestBase {
 
 		[ $html, ] = $this->executeSpecialPage(
 			'examine/log/1',
-			performer: $this->authorityCanUseProtectedVar
+			performer: self::$authorityCanViewProtected
 		);
 
 		$this->verifyHasExamineIntroMessage( $html );
@@ -192,9 +186,7 @@ class AbuseFilterViewExamineTest extends SpecialPageTestBase {
 
 		[ $html, ] = $this->executeSpecialPage(
 			'examine/log/1',
-			new FauxRequest(),
-			null,
-			$this->authorityCannotUseProtectedVar
+			performer: self::$authorityCanViewProtected
 		);
 
 		// Verify that even though the Filter details could not be fetched, the filter is still considered
@@ -212,7 +204,7 @@ class AbuseFilterViewExamineTest extends SpecialPageTestBase {
 
 		[ $html, ] = $this->executeSpecialPage(
 			'examine/log/1',
-			performer: $this->authorityCanUseProtectedVar
+			performer: self::$authorityCanViewProtected
 		);
 		DeferredUpdates::doUpdates();
 
@@ -235,11 +227,12 @@ class AbuseFilterViewExamineTest extends SpecialPageTestBase {
 	}
 
 	public function testViewExamineForLogEntryWhenUserCanSeeLog() {
+		// The performer for this test must have already been added to DB
+		$performer = $this->getTestSysop()->getAuthority();
+
 		[ $html, ] = $this->executeSpecialPage(
 			'examine/log/1',
-			new FauxRequest(),
-			null,
-			$this->authorityCanUseProtectedVar
+			performer: $performer
 		);
 		DeferredUpdates::doUpdates();
 
@@ -257,16 +250,14 @@ class AbuseFilterViewExamineTest extends SpecialPageTestBase {
 
 		// Verify that a protected variable access log was created as protected variable values were viewed.
 		$this->assertProtectedVariableAccessLogExists(
-			$this->authorityCanUseProtectedVar->getUser(), self::$userWhoHitFilter, [ 'user_unnamed_ip' ]
+			$performer->getUser(), self::$userWhoHitFilter, [ 'user_unnamed_ip' ]
 		);
 	}
 
 	public function testViewExamineForRecentChangeWithMissingId() {
 		[ $html, ] = $this->executeSpecialPage(
 			'examine/1234',
-			new FauxRequest(),
-			null,
-			$this->authorityCannotUseProtectedVar
+			performer: self::$authorityCanViewAll
 		);
 
 		$this->verifyHasExamineIntroMessage( $html );
@@ -344,7 +335,7 @@ class AbuseFilterViewExamineTest extends SpecialPageTestBase {
 		);
 
 		[ $html, ] = $this->executeSpecialPage(
-			'examine/' . self::$recentChangeId, null, null, $this->authorityCanUseProtectedVar
+			'examine/' . self::$recentChangeId, performer: self::$authorityCanViewProtected
 		);
 
 		$this->verifyHasExamineIntroMessage( $html );
@@ -361,7 +352,7 @@ class AbuseFilterViewExamineTest extends SpecialPageTestBase {
 
 		$this->getServiceContainer()->getReadOnlyMode()->setReason( 'test' );
 		[ $html, ] = $this->executeSpecialPage(
-			'examine/' . self::$recentChangeId, performer: $this->authorityCanUseProtectedVar
+			'examine/' . self::$recentChangeId, performer: self::$authorityCanViewProtected
 		);
 		DeferredUpdates::doUpdates();
 
@@ -384,9 +375,12 @@ class AbuseFilterViewExamineTest extends SpecialPageTestBase {
 	}
 
 	public function testViewExamineForRecentChangeWhenUserCanSeeRecentChange() {
+		// The performer for this test must have already been added to DB
+		$performer = $this->getTestSysop()->getAuthority();
+
 		$this->addCustomProtectedVariableToGenericVars();
 		[ $html, ] = $this->executeSpecialPage(
-			'examine/' . self::$recentChangeId, performer: $this->authorityCanUseProtectedVar
+			'examine/' . self::$recentChangeId, performer: $performer
 		);
 		$htmlDoc = DOMUtils::parseHTML( $html );
 		DeferredUpdates::doUpdates();
@@ -415,7 +409,7 @@ class AbuseFilterViewExamineTest extends SpecialPageTestBase {
 
 		// Verify that a protected variable access log was created as protected variable values were viewed.
 		$this->assertProtectedVariableAccessLogExists(
-			$this->authorityCanUseProtectedVar->getUser(), static::$userWhoHitFilter, [ 'custom_variable' ]
+			$performer->getUser(), static::$userWhoHitFilter, [ 'custom_variable' ]
 		);
 	}
 }

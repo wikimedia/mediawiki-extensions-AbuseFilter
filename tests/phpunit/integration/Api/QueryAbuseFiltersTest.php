@@ -2,6 +2,7 @@
 
 namespace MediaWiki\Extension\AbuseFilter\Tests\Integration\Api;
 
+use AbuseFilterAuthorityTrait;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterServices;
 use MediaWiki\Extension\AbuseFilter\Filter\Flags;
 use MediaWiki\Extension\AbuseFilter\Filter\MutableFilter;
@@ -9,7 +10,6 @@ use MediaWiki\Extension\AbuseFilter\Tests\Integration\ProtectedVarsTestTrait;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\Permissions\UltimateAuthority;
 use MediaWiki\Tests\Api\ApiTestCase;
-use MediaWiki\Tests\Unit\Permissions\MockAuthorityTrait;
 
 /**
  * @covers \MediaWiki\Extension\AbuseFilter\Api\QueryAbuseFilters
@@ -17,14 +17,8 @@ use MediaWiki\Tests\Unit\Permissions\MockAuthorityTrait;
  * @group Database
  */
 class QueryAbuseFiltersTest extends ApiTestCase {
-	use MockAuthorityTrait;
+	use AbuseFilterAuthorityTrait;
 	use ProtectedVarsTestTrait;
-
-	private static Authority $authorityCanViewPublic;
-	private static Authority $authorityCanViewPrivate;
-	private static Authority $authorityCanViewProtected;
-	private static Authority $authorityCanViewSuppressed;
-	private static Authority $authorityCanViewAll;
 
 	/**
 	 * @inheritDoc
@@ -38,6 +32,7 @@ class QueryAbuseFiltersTest extends ApiTestCase {
 	 * @inheritDoc
 	 */
 	public function addDBDataOnce(): void {
+		self::initializeAbuseFilterAuthorities();
 		$this->createFiltersWithProtectedVariables();
 
 		$filterStore = AbuseFilterServices::getFilterStore();
@@ -73,38 +68,6 @@ class QueryAbuseFiltersTest extends ApiTestCase {
 			] ),
 			MutableFilter::newDefault()
 		) );
-
-		$basicPerms = [
-			'abusefilter-view',
-			'abusefilter-log',
-			'abusefilter-log-detail',
-		];
-
-		self::$authorityCanViewPublic = $this->mockUserAuthorityWithPermissions(
-			$this->getTestUser()->getUserIdentity(),
-			[ 'abusefilter-view' ]
-		);
-		self::$authorityCanViewPrivate = $this->mockUserAuthorityWithPermissions(
-			$this->getTestUser()->getUserIdentity(),
-			[ ...$basicPerms, 'abusefilter-view-private' ]
-		);
-		self::$authorityCanViewProtected = $this->mockUserAuthorityWithPermissions(
-			$this->getTestUser()->getUserIdentity(),
-			[ ...$basicPerms, 'abusefilter-access-protected-vars' ]
-		);
-		self::$authorityCanViewSuppressed = $this->mockUserAuthorityWithPermissions(
-			$this->getTestUser()->getUserIdentity(),
-			[ ...$basicPerms, 'viewsuppressed' ]
-		);
-		self::$authorityCanViewAll = $this->mockUserAuthorityWithPermissions(
-			$this->getTestUser()->getUserIdentity(),
-			[
-				...$basicPerms,
-				'abusefilter-view-private',
-				'abusefilter-access-protected-vars',
-				'viewsuppressed',
-			]
-		);
 	}
 
 	/**
@@ -126,7 +89,7 @@ class QueryAbuseFiltersTest extends ApiTestCase {
 
 	public function testExecuteAsUnauthorizedUser(): void {
 		$this->expectApiErrorCode( 'permissiondenied' );
-		$this->doQuery( $this->mockRegisteredNullAuthority() );
+		$this->doQuery( self::$authorityWithoutPermissions );
 	}
 
 	/**

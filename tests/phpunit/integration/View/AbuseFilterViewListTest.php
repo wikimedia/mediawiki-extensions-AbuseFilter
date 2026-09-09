@@ -2,6 +2,7 @@
 
 namespace MediaWiki\Extension\AbuseFilter\Tests\Integration\View;
 
+use AbuseFilterAuthorityTrait;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterServices;
 use MediaWiki\Extension\AbuseFilter\Filter\Flags;
@@ -31,11 +32,9 @@ use Wikimedia\Parsoid\Utils\DOMCompat;
  * @covers \MediaWiki\Extension\AbuseFilter\View\AbuseFilterView
  */
 class AbuseFilterViewListTest extends SpecialPageTestBase {
+	use AbuseFilterAuthorityTrait;
 	use MockAuthorityTrait;
 	use ProtectedVarsTestTrait;
-
-	private Authority $authorityCannotUseProtectedVar;
-	private Authority $authorityCanUseProtectedVar;
 
 	/**
 	 * @inheritDoc
@@ -58,14 +57,13 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->clearProtectedVarRelatedHooks();
-		$this->authorityCannotUseProtectedVar = $this->mockFilterEditorAuthorityWithoutProtectedVarsAccess();
-		$this->authorityCanUseProtectedVar = $this->mockFilterEditorAuthorityWithProtectedVarsAccess();
 	}
 
 	/**
 	 * @inheritDoc
 	 */
 	public function addDBDataOnce() {
+		self::initializeAbuseFilterAuthorities();
 		$this->createFiltersWithProtectedVariables();
 
 		$filterStore = AbuseFilterServices::getFilterStore();
@@ -131,7 +129,7 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 		string $buttonSubpage,
 		string $buttonText,
 	): void {
-		[ $html ] = $this->executeSpecialPage( performer: $this->authorityCanUseProtectedVar );
+		[ $html ] = $this->executeSpecialPage( performer: self::$authorityCanEditPrivate );
 
 		$doc = DOMUtils::parseHTML( $html );
 		$url = SpecialPage::getTitleFor( 'AbuseFilter', $buttonSubpage )->getFullURL();
@@ -155,7 +153,7 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 				'searchoption' => 'INVALID',
 				'searchfields' => (string)PatternMatcher::SEARCH_RULES,
 			] ),
-			performer: $this->authorityCanUseProtectedVar
+			performer: self::$authorityCanViewPrivate
 		);
 
 		$this->assertStringContainsString( '(abusefilter-list-invalid-searchmode)', $html );
@@ -170,7 +168,7 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 				'searchoption' => SearchMode::RLIKE->value,
 				'searchfields' => 'bar',
 			] ),
-			performer: $this->authorityCanUseProtectedVar
+			performer: self::$authorityCanViewPrivate
 		);
 
 		$this->assertStringContainsString( '(abusefilter-list-invalid-searchfields)', $html );
@@ -188,7 +186,7 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 				'searchoption' => SearchMode::RLIKE->value,
 				'searchfields' => (string)PatternMatcher::SEARCH_RULES,
 			] ),
-			performer: $this->authorityCanUseProtectedVar
+			performer: self::$authorityCanViewPrivate
 		);
 
 		if ( $isValid ) {
@@ -263,15 +261,13 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 
 	public function testShowListWhenLimitIsOne() {
 		[ $html, ] = $this->executeSpecialPage(
-			'',
-			new FauxRequest( [ 'limit' => 1 ] ),
-			null,
-			$this->authorityCanUseProtectedVar
+			request: new FauxRequest( [ 'limit' => 1 ] ),
+			performer: self::$authorityCanViewProtected
 		);
 		$htmlDoc = DOMUtils::parseHTML( $html );
 
 		// Verify the structure of one row in the table, ensuring the correct flags are set.
-		$this->assertListHeadingsPresent( $htmlDoc, $this->authorityCanUseProtectedVar );
+		$this->assertListHeadingsPresent( $htmlDoc, self::$authorityCanViewProtected );
 
 		$this->assertStringContainsString(
 			'AbuseFilter/1',
@@ -316,14 +312,9 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 	public function testShowListProtectedVarsFilterVisibility() {
 		// Ensure that even if the user cannot view the details of a protected filter
 		// they can still see the filter in the filter list
-		[ $html, ] = $this->executeSpecialPage(
-			'',
-			new FauxRequest(),
-			null,
-			$this->authorityCannotUseProtectedVar
-		);
+		[ $html, ] = $this->executeSpecialPage( performer: self::$authorityCanViewPublic );
 		$this->assertStringContainsString( 'abusefilter-protected', $html );
-		$this->assertListHeadingsPresent( DOMUtils::parseHTML( $html ), $this->authorityCannotUseProtectedVar );
+		$this->assertListHeadingsPresent( DOMUtils::parseHTML( $html ), self::$authorityCanViewPublic );
 	}
 
 	public function testShowListWithSearchQueryProtectedVarsFilterVisibility() {
@@ -344,25 +335,21 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 
 		// Assert that the user who cannot see protected variables sees no filters when searching
 		[ $html, ] = $this->executeSpecialPage(
-			'',
-			$requestWithProtectedVar,
-			null,
-			$this->authorityCannotUseProtectedVar
+			request: $requestWithProtectedVar,
+			performer: self::$authorityCanEditPrivate
 		);
 		$htmlDoc = DOMUtils::parseHTML( $html );
 		$this->assertStringContainsString( 'table_pager_empty', $html );
-		$this->assertListHeadingsPresent( $htmlDoc, $this->authorityCannotUseProtectedVar, true );
+		$this->assertListHeadingsPresent( $htmlDoc, self::$authorityCanEditPrivate, true );
 
 		// Assert that the user who can see protected variables sees the filter from the db
 		[ $html, ] = $this->executeSpecialPage(
-			'',
-			$requestWithProtectedVar,
-			null,
-			$this->authorityCanUseProtectedVar
+			request: $requestWithProtectedVar,
+			performer: self::$authorityCanEditProtected
 		);
 		$htmlDoc = DOMUtils::parseHTML( $html );
 		$this->assertStringContainsString( 'Filter with protected variables', $html );
-		$this->assertListHeadingsPresent( $htmlDoc, $this->authorityCanUseProtectedVar, true );
+		$this->assertListHeadingsPresent( $htmlDoc, self::$authorityCanEditProtected, true );
 
 		// Check that the search found one result and that the pattern is bolded to show the text match
 		$patternCellHtml = $this->assertSelectorMatchesOneElement( $html, '.TablePager_col_af_pattern' );
@@ -386,8 +373,9 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 			'furtheroptions' => []
 		] );
 
-		[ $html, ] = $this->executeSpecialPage( '', $request, null, $this->authorityCanUseProtectedVar );
+		[ $html, ] = $this->executeSpecialPage( '', $request, null, self::$authorityCanViewAll );
 
+		$this->assertStringContainsString( 'TablePager_col_af_pattern', $html );
 		$positionOfFilterWithoutProtectedVars = strpos( $html, 'Filter without protected variables' );
 		$positionOfFilterWithProtectedVars = strpos( $html, 'Filter with protected variables' );
 
@@ -407,10 +395,11 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 				'searchoption' => SearchMode::LIKE->value,
 				'searchfields' => (string)PatternMatcher::SEARCH_RULES,
 			] ),
-			performer: $this->authorityCanUseProtectedVar
+			performer: self::$authorityCanViewAll
 		);
 
 		$doc = DOMUtils::parseHTML( $html );
+		$this->assertNotNull( DOMCompat::querySelector( $doc, '.TablePager_col_af_pattern' ) );
 		$this->assertSame(
 			'1',
 			$this->assertSelectorMatchesOneElementInNode( $doc, '.TablePager_col_af_id > a' )->textContent,
@@ -426,7 +415,7 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 	 */
 	public function testShowListWithRegexSearchQuery( string $mode, string $pattern, string $expectedHighlight ) {
 		$context = RequestContext::getMain();
-		$context->setAuthority( $this->authorityCanUseProtectedVar );
+		$context->setAuthority( self::$authorityCanViewPrivate );
 		$context->setRequest( new FauxRequest( [
 			'rulescope' => 'local',
 			'deletedfilters' => 'hide',
@@ -439,7 +428,7 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 		[ $html ] = $this->executeSpecialPage( context: $context );
 
 		$htmlDoc = DOMUtils::parseHTML( $html );
-		$this->assertListHeadingsPresent( $htmlDoc, $this->authorityCanUseProtectedVar, true );
+		$this->assertListHeadingsPresent( $htmlDoc, self::$authorityCanViewPrivate, true );
 		$this->assertStringContainsString( $expectedHighlight, $html );
 
 		// PatternMatcher references .mw-abusefilter-list-matched-zerolength
@@ -616,7 +605,7 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 	public function testShowListSearchWithoutSearchFieldsSearchesOnlyRules(): void {
 		[ $html ] = $this->executeSpecialPage(
 			request: new FauxRequest( [ 'querypattern' => 'BetaNote', 'searchoption' => SearchMode::LIKE->value ] ),
-			performer: $this->authorityCanUseProtectedVar
+			performer: self::$authorityCanViewPrivate
 		);
 		$this->assertStringContainsString( 'table_pager_empty', $html );
 	}
@@ -641,7 +630,7 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 				'rulescope' => 'all',
 				'furtheroptions' => []
 			] ),
-			performer: $this->authorityCanUseProtectedVar
+			performer: self::$authorityCanViewPrivate
 		);
 		if ( $shouldContain !== null ) {
 			$this->assertStringContainsString( $shouldContain, $html );
@@ -688,7 +677,7 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 				'searchoption' => SearchMode::from( $mode )->value,
 				'searchfields' => (string)PatternMatcher::SEARCH_NOTES,
 			] ),
-			performer: $this->authorityCanUseProtectedVar
+			performer: self::$authorityCanViewPrivate
 		);
 		$this->assertSame(
 			'<td class="TablePager_col_af_pattern">Documented as <b>BetaNote</b> /* Gamma */</td>',
@@ -712,7 +701,7 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 				'searchoption' => SearchMode::RLIKE->value,
 				'searchfields' => (string)PatternMatcher::SEARCH_NOTES,
 			] ),
-			performer: $this->authorityCanUseProtectedVar
+			performer: self::$authorityCanViewPrivate
 		);
 		$this->assertSame(
 			'<td class="TablePager_col_af_pattern">Documented as Bet<b>a</b>Note /* Gamma */</td>',

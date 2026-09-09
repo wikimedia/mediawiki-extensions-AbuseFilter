@@ -9,8 +9,6 @@ use MediaWiki\Extension\AbuseFilter\Filter\MutableFilter;
 use MediaWiki\Extension\AbuseFilter\ProtectedVarsAccessLogger;
 use MediaWiki\Extension\AbuseFilter\Variables\VariableHolder;
 use MediaWiki\Logging\LogEntryBase;
-use MediaWiki\Permissions\Authority;
-use MediaWiki\Permissions\SimpleAuthority;
 use MediaWiki\Permissions\UltimateAuthority;
 use MediaWiki\Title\Title;
 use MediaWiki\User\User;
@@ -34,33 +32,6 @@ trait ProtectedVarsTestTrait {
 			'AbuseFilterCanViewProtectedVariables',
 			'AbuseFilterLogProtectedVariableValueAccess',
 		] );
-	}
-
-	private function mockFilterEditorAuthorityWithProtectedVarsAccess(): Authority {
-		return new SimpleAuthority(
-			$this->getMutableTestUser()->getUserIdentity(),
-			[
-				'abusefilter-view',
-				'abusefilter-access-protected-vars',
-				'abusefilter-log-private',
-				'abusefilter-view-private',
-				'abusefilter-modify',
-				'abusefilter-log-detail',
-			]
-		);
-	}
-
-	private function mockFilterEditorAuthorityWithoutProtectedVarsAccess(): Authority {
-		return new SimpleAuthority(
-			$this->getMutableTestUser()->getUserIdentity(),
-			[
-				'abusefilter-view',
-				'abusefilter-log-private',
-				'abusefilter-view-private',
-				'abusefilter-modify',
-				'abusefilter-log-detail',
-			]
-		);
 	}
 
 	/**
