@@ -34,8 +34,7 @@ class ConsequencesFactoryTest extends MediaWikiUnitTestCase {
 		$opts = new ServiceOptions(
 			ConsequencesFactory::CONSTRUCTOR_OPTIONS,
 			[
-				'AbuseFilterCentralDB' => false,
-				'AbuseFilterIsCentral' => false,
+				'AbuseFilterCentralDB' => null,
 				'AbuseFilterRangeBlockSize' => [],
 				MainConfigNames::BlockCIDRLimit => [],
 			]

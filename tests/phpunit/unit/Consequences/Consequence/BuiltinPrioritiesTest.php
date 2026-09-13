@@ -29,8 +29,7 @@ class BuiltinPrioritiesTest extends MediaWikiUnitTestCase {
 			$this->createMock( UserEditTracker::class ),
 			$this->createMock( UserRegistrationLookup::class ),
 			new NullLogger(),
-			'',
-			false
+			null
 		);
 		$warn = new Warn(
 			$this->createMock( Parameters::class ),

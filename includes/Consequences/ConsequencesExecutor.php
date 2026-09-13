@@ -302,7 +302,6 @@ class ConsequencesExecutor {
 					'count' => (int)$rateCount,
 					'period' => (int)$ratePeriod,
 					'groups' => $rawParams,
-					'global' => $isGlobalFilter
 				];
 				return $this->consFactory->newThrottle( $baseConsParams, $throttleParams );
 			case 'warn':

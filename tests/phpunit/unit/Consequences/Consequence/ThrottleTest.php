@@ -42,8 +42,10 @@ class ThrottleTest extends MediaWikiUnitTestCase {
 			$ip ?? '1.2.3.4',
 			null
 		);
+		$filter = $this->createMock( ExistingFilter::class );
+		$filter->method( 'isGlobal' )->willReturn( $globalFilter );
 		$params = new Parameters(
-			$this->createMock( ExistingFilter::class ),
+			$filter,
 			$globalFilter,
 			$specifier
 		);
@@ -54,7 +56,6 @@ class ThrottleTest extends MediaWikiUnitTestCase {
 			$editTracker ?? $this->createMock( UserEditTracker::class ),
 			$this->createMock( UserRegistrationLookup::class ),
 			new NullLogger(),
-			false,
 			$globalFilter ? 'foo-db' : null
 		);
 	}
@@ -116,6 +117,73 @@ class ThrottleTest extends MediaWikiUnitTestCase {
 		}
 		$throttle->shouldDisableOtherConsequences();
 		$this->assertSame( $shouldDisable, $throttle->execute() );
+	}
+
+	public static function provideThrottleKey(): array {
+		return [
+			'global filter on the central wiki' => [
+				'isGlobalFilter' => false,
+				'filterHasGlobalFlag' => true,
+				'centralDB' => 'foo-db',
+				'expectGlobalKey' => true,
+			],
+			'global filter on a foreign wiki' => [
+				'isGlobalFilter' => true,
+				'filterHasGlobalFlag' => true,
+				'centralDB' => 'foo-db',
+				'expectGlobalKey' => true,
+			],
+			'local filter, central DB set' => [
+				'isGlobalFilter' => false,
+				'filterHasGlobalFlag' => false,
+				'centralDB' => 'foo-db',
+				'expectGlobalKey' => false,
+			],
+			'filter with global flag, no central DB' => [
+				'isGlobalFilter' => false,
+				'filterHasGlobalFlag' => true,
+				'centralDB' => null,
+				'expectGlobalKey' => false,
+			],
+		];
+	}
+
+	/**
+	 * @dataProvider provideThrottleKey
+	 */
+	public function testThrottleKey(
+		bool $isGlobalFilter,
+		bool $filterHasGlobalFlag,
+		?string $centralDB,
+		bool $expectGlobalKey
+	) {
+		$filter = $this->createMock( ExistingFilter::class );
+		$filter->method( 'isGlobal' )->willReturn( $filterHasGlobalFlag );
+		$specifier = new ActionSpecifier(
+			'some-action',
+			$this->createMock( LinkTarget::class ),
+			$this->createMock( UserIdentity::class ),
+			'1.2.3.4',
+			null
+		);
+		$cache = new HashBagOStuff();
+		$throttle = new Throttle(
+			new Parameters( $filter, $isGlobalFilter, $specifier ),
+			[ 'groups' => [ 'site' ], 'count' => 3, 'period' => 60, 'id' => 1 ],
+			$cache,
+			$this->createMock( UserEditTracker::class ),
+			$this->createMock( UserRegistrationLookup::class ),
+			new NullLogger(),
+			$centralDB
+		);
+
+		$identifier = sha1( 'site-1' );
+		$expected = $expectGlobalKey
+			? $cache->makeGlobalKey( 'abusefilter', 'throttle', 'foo-db', 1, $identifier )
+			: $cache->makeKey( 'abusefilter', 'throttle', 1, $identifier );
+
+		$wrapper = TestingAccessWrapper::newFromObject( $throttle );
+		$this->assertSame( $expected, $wrapper->throttleKey( 'site' ) );
 	}
 
 	/**
