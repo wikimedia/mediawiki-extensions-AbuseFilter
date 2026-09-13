@@ -34,7 +34,6 @@ class ConsequencesFactory {
 
 	public const CONSTRUCTOR_OPTIONS = [
 		'AbuseFilterCentralDB',
-		'AbuseFilterIsCentral',
 		'AbuseFilterRangeBlockSize',
 		'BlockCIDRLimit',
 	];
@@ -144,7 +143,6 @@ class ConsequencesFactory {
 			$this->userEditTracker,
 			$this->userRegistrationLookup,
 			$this->logger,
-			$this->options->get( 'AbuseFilterIsCentral' ),
 			$this->options->get( 'AbuseFilterCentralDB' )
 		);
 	}

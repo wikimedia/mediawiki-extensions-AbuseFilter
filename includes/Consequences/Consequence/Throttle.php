@@ -34,7 +34,6 @@ class Throttle extends Consequence implements ConsequencesDisablerConsequence {
 		private readonly UserEditTracker $userEditTracker,
 		private readonly UserRegistrationLookup $userRegistrationLookup,
 		private readonly LoggerInterface $logger,
-		private readonly bool $filterIsCentral,
 		private readonly ?string $centralDB
 	) {
 		parent::__construct( $parameters );
@@ -120,9 +119,12 @@ class Throttle extends Consequence implements ConsequencesDisablerConsequence {
 		$identifier = sha1( implode( ':', $identifiers ) );
 
 		// TODO: Migration strategy to abusefilter-throttle keygroup
-		if ( $this->parameters->getIsGlobalFilter() && !$this->filterIsCentral ) {
+		// Do not use Parameters::getIsGlobalFilter(). Its value comes from the "global-" prefix
+		// of the filter name. The central wiki runs its global filters as local filters,
+		// so the value is false there.
+		if ( $this->centralDB && $this->parameters->getFilter()->isGlobal() ) {
 			return $this->mainStash->makeGlobalKey(
-				'abusefilter', 'throttle', (string)$this->centralDB, $this->throttleParams['id'], $identifier
+				'abusefilter', 'throttle', $this->centralDB, $this->throttleParams['id'], $identifier
 			);
 		}
 
