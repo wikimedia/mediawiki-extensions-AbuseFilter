@@ -4,6 +4,7 @@ namespace MediaWiki\Extension\AbuseFilter\Hooks\Handlers;
 
 use MediaWiki\Content\Content;
 use MediaWiki\Context\IContextSource;
+use MediaWiki\Extension\AbuseFilter\Consequences\ConsequencesFactory;
 use MediaWiki\Extension\ConfirmEdit\Services\CaptchaFactory;
 use MediaWiki\Hook\EditFilterMergedContentHook;
 use MediaWiki\Status\Status;
@@ -15,6 +16,7 @@ use MediaWiki\User\User;
 readonly class ConfirmEditHandler implements EditFilterMergedContentHook {
 
 	public function __construct(
+		private ConsequencesFactory $consequencesFactory,
 		private ?CaptchaFactory $captchaFactory,
 	) {
 	}
@@ -27,6 +29,7 @@ readonly class ConfirmEditHandler implements EditFilterMergedContentHook {
 			return true;
 		}
 		$simpleCaptcha = $this->captchaFactory->getGlobalInstanceFromContext( $context );
+		$warningsToReset = $this->consequencesFactory->takeDeferredWarningResets();
 		// In WMF production, AbuseFilter is loaded after ConfirmEdit. That means,
 		// Extension:ConfirmEdit's EditFilterMergedContent hook has already run, and that hook
 		// is responsible for deciding whether to show a CAPTCHA via the SimpleCaptcha::confirmEditMerged
@@ -35,23 +38,28 @@ readonly class ConfirmEditHandler implements EditFilterMergedContentHook {
 		// 1. CaptchaConsequence in AbuseFilter modified the global SimpleCaptcha instance to say that
 		//    we should force showing a Captcha
 		// 2. that the Captcha hasn't yet been solved
-		// 3. ConfirmEdit's EditFilterMergedContent handler has already run (ConfirmEdit was loaded
-		//    ahead of AbuseFilter via wfLoadExtension())
+		// 3. ConfirmEdit's EditFilterMergedContent handler has already run, or an acknowledged
+		//    warning is waiting for the CAPTCHA check before it can be reset.
 		// If all conditions are true, we invoke SimpleCaptcha's ConfirmEditMerged method, which
 		// will run in a narrower scope (not invoking ConfirmEdit's onConfirmEditTriggersCaptcha hook,
 		// for example), and will just make sure that the status is modified to present a CAPTCHA to
 		// the user.
 		if ( $simpleCaptcha->shouldForceShowCaptcha() &&
 			!$simpleCaptcha->isCaptchaSolved() &&
-			$simpleCaptcha->editFilterMergedContentHandlerAlreadyInvoked() ) {
-			return $simpleCaptcha->confirmEditMerged(
+			( $simpleCaptcha->editFilterMergedContentHandlerAlreadyInvoked() || $warningsToReset ) ) {
+			if ( !$simpleCaptcha->confirmEditMerged(
 				$context,
 				$content,
 				$status,
 				$summary,
 				$user,
 				$minoredit
-			);
+			) ) {
+				return false;
+			}
+		}
+		foreach ( $warningsToReset as $warning ) {
+			$warning->execute();
 		}
 		return true;
 	}

@@ -41,6 +41,9 @@ class ConsequencesFactory {
 
 	private ?Session $session = null;
 
+	/** @var Warn[] Acknowledged warnings awaiting the current edit's CAPTCHA check */
+	private array $deferredWarningResets = [];
+
 	/**
 	 * @todo This might drag in unwanted dependencies. The alternative is to use ObjectFactory, but that's harder
 	 *   to understand for humans and static analysis tools, so do that only if the dependencies list starts growing.
@@ -154,6 +157,21 @@ class ConsequencesFactory {
 	 */
 	public function newWarn( Parameters $params, string $message ): Warn {
 		return new Warn( $params, $message, $this->getSession() );
+	}
+
+	public function deferWarningReset( Warn $warn ): void {
+		$this->deferredWarningResets[] = $warn;
+	}
+
+	/**
+	 * Return and clear the warnings awaiting the current edit's CAPTCHA check
+	 *
+	 * @return Warn[]
+	 */
+	public function takeDeferredWarningResets(): array {
+		$warnings = $this->deferredWarningResets;
+		$this->deferredWarningResets = [];
+		return $warnings;
 	}
 
 	/**

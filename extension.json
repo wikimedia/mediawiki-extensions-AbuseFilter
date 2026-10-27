@@ -533,6 +533,9 @@
 		},
 		"ConfirmEdit": {
 			"class": "MediaWiki\\Extension\\AbuseFilter\\Hooks\\Handlers\\ConfirmEditHandler",
+			"services": [
+				"AbuseFilterConsequencesFactory"
+			],
 			"optional_services": [
 				"ConfirmEditCaptchaFactory"
 			]

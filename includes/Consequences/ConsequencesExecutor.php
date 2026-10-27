@@ -9,6 +9,7 @@ use MediaWiki\Extension\AbuseFilter\Consequences\Consequence\Block;
 use MediaWiki\Extension\AbuseFilter\Consequences\Consequence\Consequence;
 use MediaWiki\Extension\AbuseFilter\Consequences\Consequence\ConsequencesDisablerConsequence;
 use MediaWiki\Extension\AbuseFilter\Consequences\Consequence\HookAborterConsequence;
+use MediaWiki\Extension\AbuseFilter\Consequences\Consequence\Warn;
 use MediaWiki\Extension\AbuseFilter\FilterLookup;
 use MediaWiki\Extension\AbuseFilter\GlobalNameUtils;
 use MediaWiki\Extension\AbuseFilter\Variables\VariableHolder;
@@ -51,10 +52,24 @@ class ConsequencesExecutor {
 	public function executeFilterActions( array $filters ): Status {
 		$actionsToTake = $this->getActualConsequencesToExecute( $filters );
 		$actionsTaken = array_fill_keys( $filters, [] );
+		$showCaptcha = false;
+		foreach ( $actionsToTake as $actions ) {
+			if ( isset( $actions['showcaptcha'] ) ) {
+				$showCaptcha = true;
+				break;
+			}
+		}
 
 		$messages = [];
 		foreach ( $actionsToTake as $filter => $actions ) {
 			foreach ( $actions as $action => $consequence ) {
+				if ( $showCaptcha && $consequence instanceof Warn &&
+					$this->specifier->getAction() === 'edit' &&
+					!$consequence->shouldDisableOtherConsequences()
+				) {
+					$this->consFactory->deferWarningReset( $consequence );
+					continue;
+				}
 				if ( $consequence->execute() ) {
 					$actionsTaken[$filter][] = $action;
 					if ( $consequence instanceof HookAborterConsequence ) {
@@ -62,6 +77,10 @@ class ConsequencesExecutor {
 					}
 				}
 			}
+		}
+
+		if ( $messages ) {
+			$this->consFactory->takeDeferredWarningResets();
 		}
 
 		return $this->buildStatus( $actionsTaken, $messages );

@@ -5,6 +5,7 @@ namespace MediaWiki\Extension\AbuseFilter\Tests\Unit\Consequences;
 use MediaWiki\Config\ServiceOptions;
 use MediaWiki\Extension\AbuseFilter\ActionSpecifier;
 use MediaWiki\Extension\AbuseFilter\Consequences\Consequence\Block;
+use MediaWiki\Extension\AbuseFilter\Consequences\Consequence\Consequence;
 use MediaWiki\Extension\AbuseFilter\Consequences\Consequence\Throttle;
 use MediaWiki\Extension\AbuseFilter\Consequences\Consequence\Warn;
 use MediaWiki\Extension\AbuseFilter\Consequences\ConsequencesExecutor;
@@ -61,7 +62,11 @@ class ConsequencesExecutorTest extends MediaWikiUnitTestCase {
 		return $consFactory;
 	}
 
-	private function getConsExecutor( array $consequences ): ConsequencesExecutor {
+	private function getConsExecutor(
+		array $consequences,
+		?ConsequencesFactory $consFactory = null,
+		array $customActions = []
+	): ConsequencesExecutor {
 		$locallyDisabledActions = [
 			'flag' => false,
 			'throttle' => false,
@@ -83,6 +88,7 @@ class ConsequencesExecutorTest extends MediaWikiUnitTestCase {
 			]
 		);
 		$consRegistry = $this->createMock( ConsequencesRegistry::class );
+		$consRegistry->method( 'getCustomActions' )->willReturn( $customActions );
 		$dangerousActions = TestingAccessWrapper::constant( ConsequencesRegistry::class, 'DANGEROUS_ACTIONS' );
 		$consRegistry
 			->method( 'filterDangerousActionNames' )
@@ -99,7 +105,7 @@ class ConsequencesExecutorTest extends MediaWikiUnitTestCase {
 
 		return new ConsequencesExecutor(
 			$consLookup,
-			$this->getConsequencesFactory(),
+			$consFactory ?? $this->getConsequencesFactory(),
 			$consRegistry,
 			$this->createMock( FilterLookup::class ),
 			new NullLogger,
@@ -123,6 +129,65 @@ class ConsequencesExecutorTest extends MediaWikiUnitTestCase {
 		$actual = $executor->getActualConsequencesToExecute( array_keys( $consequences ) );
 
 		$this->assertSame( '1 day', $actual[1]['block']->getExpiry() );
+	}
+
+	/** @dataProvider provideOtherFilterWarning */
+	public function testExecuteFilterActionsDefersAcknowledgedWarningForCaptcha(
+		?bool $otherFilterWarns,
+		bool $captchaFilterFirst
+	): void {
+		$warning = $this->createMock( Warn::class );
+		$warning->method( 'shouldDisableOtherConsequences' )->willReturn( false );
+		$warning->expects( $this->never() )->method( 'execute' );
+		$captcha = $this->createMock( Consequence::class );
+		$captcha->expects( $this->once() )->method( 'execute' )->willReturn( true );
+
+		$consFactory = $this->createMock( ConsequencesFactory::class );
+		$otherWarning = $this->createMock( Warn::class );
+		$otherWarning->method( 'shouldDisableOtherConsequences' )->willReturn( $otherFilterWarns ?? false );
+		$otherWarning->expects( $otherFilterWarns ? $this->once() : $this->never() )
+			->method( 'execute' )->willReturn( true );
+		$otherWarning->method( 'getMessage' )->willReturn( [ 'abusefilter-warning', 'Other filter', 2 ] );
+		$warnings = $captchaFilterFirst ? [ $warning, $otherWarning ] : [ $otherWarning, $warning ];
+		$consFactory->method( 'newWarn' )->willReturnOnConsecutiveCalls( ...$warnings );
+		$expectedDeferred = $otherFilterWarns === false ? $warnings : [ $warning ];
+		$actualDeferred = [];
+		$consFactory->expects( $this->exactly( count( $expectedDeferred ) ) )->method( 'deferWarningReset' )
+			->willReturnCallback( static function ( Warn $warn ) use ( &$actualDeferred ): void {
+				$actualDeferred[] = $warn;
+			} );
+		$consFactory->expects( $otherFilterWarns ? $this->once() : $this->never() )
+			->method( 'takeDeferredWarningResets' )->willReturn( [ $warning ] );
+		$consequences = [ 1 => [ 'warn' => [], 'showcaptcha' => [] ] ];
+		$expectedActions = [ 1 => [ 'showcaptcha' ] ];
+		if ( $otherFilterWarns !== null ) {
+			$consequences[2] = [ 'warn' => [] ];
+			$expectedActions[2] = $otherFilterWarns ? [ 'warn' ] : [];
+		}
+		if ( !$captchaFilterFirst ) {
+			$consequences = array_reverse( $consequences, true );
+			$expectedActions = array_reverse( $expectedActions, true );
+		}
+		$executor = $this->getConsExecutor(
+			$consequences,
+			$consFactory,
+			[ 'showcaptcha' => static fn () => $captcha ]
+		);
+
+		$status = $executor->executeFilterActions( array_keys( $consequences ) );
+		$this->assertSame( !$otherFilterWarns, $status->isGood() );
+		$this->assertSame( $expectedActions, $status->getValue() );
+		$this->assertSame( $expectedDeferred, $actualDeferred );
+	}
+
+	public static function provideOtherFilterWarning(): array {
+		return [
+			'Only the CAPTCHA filter matches' => [ null, true ],
+			'Another matching filter warns' => [ true, true ],
+			'Another matching filter was acknowledged' => [ false, true ],
+			'Another filter warns before the CAPTCHA filter' => [ true, false ],
+			'An acknowledged filter precedes the CAPTCHA filter' => [ false, false ],
+		];
 	}
 
 	/**
