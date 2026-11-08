@@ -5,19 +5,18 @@ namespace MediaWiki\Extension\AbuseFilter\View;
 use LogicException;
 use MediaWiki\Context\IContextSource;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionManager;
-use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionStatus;
 use MediaWiki\Extension\AbuseFilter\Consequences\ConsequencesRegistry;
 use MediaWiki\Extension\AbuseFilter\EditBox\EditBoxBuilderFactory;
 use MediaWiki\Extension\AbuseFilter\Filter\Filter;
 use MediaWiki\Extension\AbuseFilter\Filter\FilterNotFoundException;
 use MediaWiki\Extension\AbuseFilter\Filter\FilterVersionNotFoundException;
-use MediaWiki\Extension\AbuseFilter\Filter\HistoryFilter;
 use MediaWiki\Extension\AbuseFilter\Filter\MutableFilter;
 use MediaWiki\Extension\AbuseFilter\FilterImporter;
 use MediaWiki\Extension\AbuseFilter\FilterLookup;
 use MediaWiki\Extension\AbuseFilter\FilterProfiler;
 use MediaWiki\Extension\AbuseFilter\FilterStore;
 use MediaWiki\Extension\AbuseFilter\InvalidImportDataException;
+use MediaWiki\Extension\AbuseFilter\Permissions\FilterAccessManager;
 use MediaWiki\Extension\AbuseFilter\SpecsFormatter;
 use MediaWiki\Html\Html;
 use MediaWiki\Linker\Linker;
@@ -51,6 +50,7 @@ class AbuseFilterViewEdit extends AbuseFilterView {
 	public function __construct(
 		private readonly LBFactory $lbFactory,
 		AbuseFilterPermissionManager $afPermManager,
+		private readonly FilterAccessManager $filterAccessManager,
 		private readonly FilterProfiler $filterProfiler,
 		private readonly FilterLookup $filterLookup,
 		private readonly FilterImporter $filterImporter,
@@ -232,78 +232,23 @@ class AbuseFilterViewEdit extends AbuseFilterView {
 			$history_id
 		)->parse() );
 
-		// Filters that are suppressed should always be hidden from public view
-		if (
-			( $filterObj->isSuppressed() || (
-				$filter !== null && $this->filterLookup->getFilter( $filter, false )->isSuppressed() )
-			) && !$this->afPermManager->canViewSuppressed( $authority )
-		) {
-			$out->addHTML( $this->msg( 'abusefilter-edit-denied-suppressed' )->escaped() );
-			return;
+		// $filterObj can come from the request, so also check the saved filter
+		$permStatus = $filter === null ? null : $this->filterAccessManager->canViewStatus(
+			$authority, $this->filterLookup->getFilter( $filter, false )
+		);
+		if ( $permStatus === null || $permStatus->isGood() ) {
+			$permStatus = $this->filterAccessManager->canEditStatus( $authority, $filterObj );
 		}
-
-		// Grab the current hidden flag from the DB, in case we're editing an older, public revision of a filter that is
-		// currently hidden, so that we can also hide that public revision.
-		if (
-			( $filterObj->isHidden() || (
-				$filter !== null && $this->filterLookup->getFilter( $filter, false )->isHidden() )
-			) && !$this->afPermManager->canViewPrivateFilters( $authority )
-		) {
-			$out->addHTML( $this->msg( 'abusefilter-edit-denied' )->escaped() );
-			return;
-		}
-
-		// Filters that use protected variables should always be hidden from public view
-		$protectedVarsPermStatus = AbuseFilterPermissionStatus::newGood();
-		if ( $filterObj->isProtected() ) {
-			$protectedVarsPermStatus = $this->afPermManager
-				->canViewProtectedVariablesInFilter( $authority, $filterObj );
-		}
-
-		if ( $filter !== null && $protectedVarsPermStatus->isGood() ) {
-			$currentFilterObj = $this->filterLookup->getFilter( $filter, false );
-			if ( $currentFilterObj->isProtected() ) {
-				$protectedVarsPermStatus = $this->afPermManager
-					->canViewProtectedVariablesInFilter( $authority, $currentFilterObj );
-			}
-		}
-
-		if ( !$protectedVarsPermStatus->isGood() ) {
-			if ( $protectedVarsPermStatus->getPermission() ) {
-				$out->addWikiMsg(
-					$this->msg(
-						'abusefilter-edit-denied-protected-vars-because-of-permission',
-						$this->msg( "action-{$protectedVarsPermStatus->getPermission()}" )->plain()
-					)
-				);
-				return;
-			}
-
-			// Add any messages in the status after a generic error message.
-			$additional = '';
-			foreach ( $protectedVarsPermStatus->getMessages() as $message ) {
-				$additional .= $this->msg( $message )->parseAsBlock();
-			}
-
-			$out->addWikiMsg(
-				$this->msg( 'abusefilter-edit-denied-protected-vars' )->rawParams( $additional )
+		if ( !$permStatus->isGood() && str_starts_with( $permStatus->statusData['cause'], 'view-' ) ) {
+			// The user cannot view the filter
+			$out->addHTML(
+				$permStatus->getErrorListMessage( 'abusefilter-error-cannot-view', $this->getContext() )->escaped()
 			);
 			return;
 		}
 
-		// Set the editor to read-only if the user cannot edit the filter or
-		// if it has restricted actions that the user cannot modify
-		$readOnly = !$this->afPermManager->canEditFilter( $authority, $filterObj );
-		if ( !$readOnly && !$this->afPermManager->canEditFilterWithRestrictedActions( $authority ) ) {
-			$actionNames = $filterObj->getActionsNames();
-			if ( $filter !== null && $filterObj instanceof HistoryFilter ) {
-				// When viewing a historical version, editability also depends on
-				// the restricted actions enabled in the current version of the filter
-				$currentFilter = $this->filterLookup->getFilter( $filter, false );
-				$actionNames = array_merge( $actionNames, $currentFilter->getActionsNames() );
-			}
-			$readOnly = $this->consequencesRegistry->filterRestrictedActionNames( $actionNames ) !== [];
-		}
+		// Set the editor to read-only if the user cannot edit the filter
+		$readOnly = !$permStatus->isGood();
 
 		if ( $isCreatingNewFilter ) {
 			$title = $this->msg( 'abusefilter-add' );

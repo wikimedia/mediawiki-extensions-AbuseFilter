@@ -2,8 +2,13 @@
 
 namespace MediaWiki\Extension\AbuseFilter;
 
+use LogicException;
 use MediaWiki\Block\Block;
+use MediaWiki\Html\Html;
+use MediaWiki\Language\MessageLocalizer;
+use MediaWiki\Message\Message;
 use StatusValue;
+use Wikimedia\Message\MessageSpecifier;
 
 /**
  * Type-safe StatusValue holding the result of a permission check performed in AbuseFilterPermissionManager.
@@ -97,5 +102,44 @@ class AbuseFilterPermissionStatus extends StatusValue {
 	public function setPermission( string $permission ) {
 		$this->ok = false;
 		$this->permission = $permission;
+	}
+
+	/**
+	 * Get a message containing a list of errors associated with this status.
+	 *
+	 * The message identified by `$msgKey` is expected to accept two parameters:
+	 * - `$1`: An HTML unordered list containing the error messages.
+	 * - `$2`: The number of errors in the list.
+	 *
+	 * The returned message has these parameters already populated.
+	 *
+	 * @param string $msgKey The message key to use as a wrapper around the error list.
+	 * @param MessageLocalizer $localizer
+	 * @return Message
+	 * @throws LogicException If this status is Good.
+	 */
+	public function getErrorListMessage( string $msgKey, MessageLocalizer $localizer ): Message {
+		if ( $this->isGood() ) {
+			throw new LogicException( '::getErrorListMessage should not be called for a Good status' );
+		}
+
+		$errors = $this->getMessages();
+		if ( $this->getPermission() !== null ) {
+			$errors[] = $localizer->msg(
+				'permissionserrorstext-withaction-noreason',
+				$localizer->msg( "action-{$this->getPermission()}" )->plain()
+			);
+		}
+		if ( $this->getBlock() !== null ) {
+			$errors[] = $localizer->msg( 'apierror-blocked' );
+		}
+
+		$listItems = array_map(
+			static fn ( MessageSpecifier $msg ) => Html::rawElement( 'li', [], $localizer->msg( $msg )->parse() ),
+			$errors
+		);
+		return $localizer->msg( $msgKey )
+			->rawParams( Html::rawElement( 'ul', [], implode( '', $listItems ) ) )
+			->params( count( $listItems ) );
 	}
 }

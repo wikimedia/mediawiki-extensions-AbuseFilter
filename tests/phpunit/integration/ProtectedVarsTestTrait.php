@@ -40,6 +40,7 @@ trait ProtectedVarsTestTrait {
 		return new SimpleAuthority(
 			$this->getMutableTestUser()->getUserIdentity(),
 			[
+				'abusefilter-view',
 				'abusefilter-access-protected-vars',
 				'abusefilter-log-private',
 				'abusefilter-view-private',
@@ -53,6 +54,7 @@ trait ProtectedVarsTestTrait {
 		return new SimpleAuthority(
 			$this->getMutableTestUser()->getUserIdentity(),
 			[
+				'abusefilter-view',
 				'abusefilter-log-private',
 				'abusefilter-view-private',
 				'abusefilter-modify',

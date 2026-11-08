@@ -31,6 +31,7 @@ class SpecialAbuseFilter extends AbuseFilterSpecialPage {
 		AbuseFilterViewEdit::class => [
 			'DBLoadBalancerFactory',
 			ServiceNames::PermManager,
+			ServiceNames::FilterAccessManager,
 			ServiceNames::FilterProfiler,
 			ServiceNames::FilterLookup,
 			ServiceNames::FilterImporter,

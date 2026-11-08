@@ -3,6 +3,7 @@
 namespace MediaWiki\Extension\AbuseFilter\Tests\Integration\View;
 
 use Generator;
+use MediaWiki\Block\DatabaseBlock;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionStatus;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterServices;
@@ -15,6 +16,7 @@ use MediaWiki\Extension\AbuseFilter\Tests\Integration\ProtectedVarsTestTrait;
 use MediaWiki\Extension\AbuseFilter\View\AbuseFilterViewEdit;
 use MediaWiki\Language\RawMessage;
 use MediaWiki\MainConfigNames;
+use MediaWiki\Permissions\Authority;
 use MediaWiki\Permissions\UltimateAuthority;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\Tests\Specials\SpecialPageTestBase;
@@ -299,6 +301,132 @@ class AbuseFilterViewEditTest extends SpecialPageTestBase {
 		];
 	}
 
+	/**
+	 * @param bool|null $blocked Whether the authority is subject to a sitewide block:
+	 *   - `true`: Sitewide-blocked
+	 *   - `false`: Partially blocked
+	 *   - `null`: Not blocked
+	 * @param string[] $rights
+	 * @return Authority
+	 */
+	private function mockAuthorityWithOptionalBlockAndPermissions( ?bool $blocked, array $rights ): Authority {
+		if ( $blocked === null ) {
+			return $this->mockRegisteredAuthorityWithPermissions( $rights );
+		}
+
+		$block = $this->createMock( DatabaseBlock::class );
+		$block->method( 'isSitewide' )->willReturn( $blocked );
+
+		return $this->mockUserAuthorityWithBlock(
+			$this->mockRegisteredNullAuthority()->getUser(),
+			$block,
+			$rights
+		);
+	}
+
+	/**
+	 * @dataProvider provideBuildFilterEditorAccessControl
+	 */
+	public function testBuildFilterEditorAccessControl(
+		string $subPage, ?bool $blocked, array $rights, bool $errorExpected
+	): void {
+		$performer = $this->mockAuthorityWithOptionalBlockAndPermissions( $blocked, $rights );
+
+		[ $html ] = $this->executeSpecialPage( $subPage, null, 'qqx', $performer );
+		$form = DOMCompat::querySelector( DOMUtils::parseHTML( $html ), '#mw-abusefilter-editing-form' );
+
+		if ( $errorExpected ) {
+			$this->assertStringContainsString( '(abusefilter-error-cannot-view:', $html );
+			$this->assertNull( $form, 'Filter editor should not be shown' );
+		} else {
+			$this->assertStringNotContainsString( '(abusefilter-error-cannot-view:', $html );
+			$this->assertNotNull( $form, 'Filter editor should be shown' );
+		}
+	}
+
+	public static function provideBuildFilterEditorAccessControl(): Generator {
+		$viewRight = 'abusefilter-view';
+
+		foreach ( [
+			'user blocked' => true,
+			'user partially blocked' => false,
+			'user not blocked' => null,
+		] as $blockState => $blocked ) {
+
+			yield "public filter, $blockState" => [
+				'subPage' => '2',
+				'blocked' => $blocked,
+				'rights' => [ $viewRight ],
+				'errorExpected' => false,
+			];
+
+			foreach ( [
+				[ 'private', '3', 'abusefilter-view-private' ],
+				[ 'protected', '1', 'abusefilter-access-protected-vars' ],
+				[ 'suppressed', '5', 'viewsuppressed' ],
+			] as [ $privacy, $subPage, $right ] ) {
+
+				yield "$privacy filter, no extended rights, $blockState" => [
+					'subPage' => $subPage,
+					'blocked' => $blocked,
+					'rights' => [ $viewRight ],
+					'errorExpected' => true,
+				];
+				yield "$privacy filter, has $right, $blockState" => [
+					'subPage' => $subPage,
+					'blocked' => $blocked,
+					'rights' => [ $viewRight, $right ],
+					'errorExpected' => (bool)$blocked,
+				];
+			}
+
+			// The first revision of the protected filter #1 is public
+			$subPage = 'history/1/item/1';
+			$right = 'abusefilter-access-protected-vars';
+			yield "protected filter's public revision, no extended rights, $blockState" => [
+				'subPage' => $subPage,
+				'blocked' => $blocked,
+				'rights' => [ $viewRight ],
+				'errorExpected' => true,
+			];
+			yield "protected filter's public revision, has $right, $blockState" => [
+				'subPage' => $subPage,
+				'blocked' => $blocked,
+				'rights' => [ $viewRight, $right ],
+				'errorExpected' => (bool)$blocked,
+			];
+		}
+	}
+
+	/**
+	 * @dataProvider provideBuildFilterEditorChecksSavedFilter
+	 */
+	public function testBuildFilterEditorChecksSavedFilter( array $postData, array $rights ): void {
+		[ $html ] = $this->executeSpecialPage(
+			'5',
+			new FauxRequest( $postData, true ),
+			'qqx',
+			$this->mockRegisteredAuthorityWithPermissions( $rights )
+		);
+
+		$this->assertStringContainsString( '(abusefilter-error-cannot-view:', $html );
+	}
+
+	public static function provideBuildFilterEditorChecksSavedFilter(): Generator {
+		yield 'import' => [
+			'postData' => [
+				'wpImportText' => '{"data":{"rules":"1 = 0","name":"Test","comments":"","group":"default",'
+					. '"actions":[],"enabled":true,"deleted":false,"privacylevel":0,"global":false},'
+					. '"actions":{}}',
+			],
+			'rights' => [ 'abusefilter-view' ],
+		];
+		yield 'token mismatch' => [
+			'postData' => [ 'wpEditToken' => 'bad', 'wpFilterRules' => '1 = 0' ],
+			'rights' => [ 'abusefilter-view', 'abusefilter-modify' ],
+		];
+	}
+
 	public function testViewEditProtectedVarsCheckboxPresentForProtectedFilter() {
 		[ $html, ] = $this->executeSpecialPage(
 			'1',
@@ -321,20 +449,6 @@ class AbuseFilterViewEditTest extends SpecialPageTestBase {
 		$this->assertStringContainsString( '(abusefilter-hitcount: 1', $html );
 	}
 
-	public function testViewEditForProtectedFilterWhenUserLacksAuthority() {
-		[ $html, ] = $this->executeSpecialPage(
-			'1',
-			performer:  $this->mockFilterEditorAuthorityWithoutProtectedVarsAccess()
-		);
-
-		$this->assertStringContainsString(
-			'(abusefilter-edit-denied-protected-vars-because-of-permission: ' .
-				'(action-abusefilter-access-protected-vars))',
-			$html,
-			'The protected filter permission error was not present.'
-		);
-	}
-
 	public function testViewEditForProtectedFilterWhenHookPreventsAccess() {
 		$this->setTemporaryHook(
 			'AbuseFilterCanViewProtectedVariables',
@@ -349,7 +463,7 @@ class AbuseFilterViewEditTest extends SpecialPageTestBase {
 		);
 
 		$this->assertStringContainsString(
-			'(abusefilter-edit-denied-protected-vars:',
+			'(abusefilter-error-cannot-view:',
 			$html,
 			'The protected filter access error was not present.'
 		);
@@ -645,7 +759,7 @@ class AbuseFilterViewEditTest extends SpecialPageTestBase {
 
 		yield 'has edit rights but cannot edit filters with restricted actions' => [
 			'subPage' => '3',
-			'rights' => $editRights,
+			'rights' => array_merge( [ 'abusefilter-view' ], $editRights ),
 			'readOnly' => false,
 			'readOnlyOverrideMap' => [
 				'wpFilterSuppressed' => true,
@@ -659,7 +773,7 @@ class AbuseFilterViewEditTest extends SpecialPageTestBase {
 		yield 'has edit rights but cannot edit filters with restricted actions, viewing an older revision' => [
 			// Second-most-recent revision of filter #6
 			'subPage' => [ 6, 2 ],
-			'rights' => $editRights,
+			'rights' => array_merge( [ 'abusefilter-view' ], $editRights ),
 			'readOnly' => true,
 			'readOnlyOverrideMap' => [
 				// The rules edit box remains editable as long as AbuseFilterPermissionManager::canEdit
