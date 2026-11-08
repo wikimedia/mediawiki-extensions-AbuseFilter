@@ -525,6 +525,8 @@
 	"abusefilter-exception-variablevariable": "set and set_var expect the first argument to be a string literal, found at character $1.",
 	"abusefilter-exception-unknownfunction": "$2 is not a valid function at character $1.",
 	"abusefilter-exception-unusedvars": "The following variables are unused: $2.",
+	"abusefilter-error-cannot-view-suppressed": "You do not have permission to view suppressed filters.",
+	"abusefilter-error-cannot-edit-suppressed": "You do not have permission to edit suppressed filters.",
 	"abusefilter-parser-warning-match-empty-regex": "This regular expression matches the empty string, at character $1",
 	"abusefilter-action-tag": "Tag",
 	"abusefilter-action-throttle": "Throttle",

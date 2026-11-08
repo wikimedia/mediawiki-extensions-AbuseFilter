@@ -578,6 +578,8 @@
 	"abusefilter-exception-variablevariable": "{{doc-important|Do not translate \"'''set'''\" and \"'''set_var'''\".}} Error message from the abuse filter parser. Parameters:\n* $1 - Position in the string",
 	"abusefilter-exception-unknownfunction": "Error message from the abuse filter parser. Parameters:\n* $1 - Position in the string\n* $2 - Name of the unknown function",
 	"abusefilter-exception-unusedvars": "Error message from the abuse filter parser. Parameters:\n* $1 - (unused)\n* $2 - Names of unused variables",
+	"abusefilter-error-cannot-view-suppressed": "Message shown when a user without the required permissions tries to view suppressed filters.",
+	"abusefilter-error-cannot-edit-suppressed": "Message shown when a user without the required permissions tries to edit suppressed filters.",
 	"abusefilter-parser-warning-match-empty-regex": "Warning message from the abuse filter parser. Parameters:\n* $1 - Position in the string",
 	"abusefilter-action-tag": "{{doc-abusefilter-action}}\n\nThe edit or change can be 'tagged' with a particular revision tag, which will be shown on Recent Changes, contributions, logs, new pages, history, and everywhere else. \n\n{{Identical|Tag}}",
 	"abusefilter-action-throttle": "{{doc-abusefilter-action}}",

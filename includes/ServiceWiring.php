@@ -42,6 +42,7 @@ use MediaWiki\Extension\AbuseFilter\FilterValidator;
 use MediaWiki\Extension\AbuseFilter\Hooks\AbuseFilterHookRunner;
 use MediaWiki\Extension\AbuseFilter\KeywordsManager;
 use MediaWiki\Extension\AbuseFilter\Parser\RuleCheckerFactory;
+use MediaWiki\Extension\AbuseFilter\Permissions\FilterAccessManager;
 use MediaWiki\Extension\AbuseFilter\ServiceNames;
 use MediaWiki\Extension\AbuseFilter\SpecsFormatter;
 use MediaWiki\Extension\AbuseFilter\TemporaryAccountIPsViewerSpecification;
@@ -178,6 +179,13 @@ return [
 			$services->getService( FilterLookup::SERVICE_NAME ),
 			$services->getService( ConsequencesRegistry::SERVICE_NAME ),
 			$services->getNotificationService(),
+		);
+	},
+	ServiceNames::FilterAccessManager => static function ( MediaWikiServices $services ): FilterAccessManager {
+		return new FilterAccessManager(
+			$services->get( ConsequencesRegistry::SERVICE_NAME ),
+			$services->get( FilterLookup::SERVICE_NAME ),
+			$services->get( PermManager::SERVICE_NAME ),
 		);
 	},
 	ServiceNames::FilterValidator => static function ( MediaWikiServices $services ): FilterValidator {

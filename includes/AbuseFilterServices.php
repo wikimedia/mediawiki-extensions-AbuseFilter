@@ -17,6 +17,7 @@ use MediaWiki\Extension\AbuseFilter\Consequences\ConsequencesRegistry;
 use MediaWiki\Extension\AbuseFilter\EditBox\EditBoxBuilderFactory;
 use MediaWiki\Extension\AbuseFilter\Hooks\AbuseFilterHookRunner;
 use MediaWiki\Extension\AbuseFilter\Parser\RuleCheckerFactory;
+use MediaWiki\Extension\AbuseFilter\Permissions\FilterAccessManager;
 use MediaWiki\Extension\AbuseFilter\VariableGenerator\VariableGeneratorFactory;
 use MediaWiki\Extension\AbuseFilter\Variables\AbuseFilterProtectedVariablesLookup;
 use MediaWiki\Extension\AbuseFilter\Variables\LazyVariableComputer;
@@ -56,6 +57,14 @@ class AbuseFilterServices {
 	 */
 	public static function getPermissionManager( ?ContainerInterface $services = null ): AbuseFilterPermissionManager {
 		return ( $services ?? MediaWikiServices::getInstance() )->get( AbuseFilterPermissionManager::SERVICE_NAME );
+	}
+
+	/**
+	 * @param ContainerInterface|null $services
+	 * @return FilterAccessManager
+	 */
+	public static function getFilterAccessManager( ?ContainerInterface $services = null ): FilterAccessManager {
+		return ( $services ?? MediaWikiServices::getInstance() )->get( FilterAccessManager::SERVICE_NAME );
 	}
 
 	/**

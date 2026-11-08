@@ -17,7 +17,9 @@ interface AbuseFilterCanViewProtectedVariablesHook {
 	 * @param string[] $variables The protected variables that are being viewed.
 	 * @param AbuseFilterPermissionStatus $status Modify this status to make it fatal if user does
 	 *   not meet the additional restrictions. You can call {@link AbuseFilterPermissionStatus::setBlock}
-	 *   and {@link AbuseFilterPermissionStatus::setPermission} where relevant.
+	 *   and {@link AbuseFilterPermissionStatus::setPermission} where relevant. If using the
+	 *   `::$statusData` property, ensure that it is an array and do not use the `cause` key,
+	 *   which is reserved for internal use.
 	 */
 	public function onAbuseFilterCanViewProtectedVariables(
 		Authority $performer, array $variables, AbuseFilterPermissionStatus $status

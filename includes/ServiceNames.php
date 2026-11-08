@@ -33,6 +33,7 @@ class ServiceNames {
 	public const string EditRevUpdater = 'AbuseFilterEditRevUpdater';
 	public const string EmergencyCache = 'AbuseFilterEmergencyCache';
 	public const string EmergencyWatcher = 'AbuseFilterEmergencyWatcher';
+	public const string FilterAccessManager = 'AbuseFilterFilterAccessManager';
 	public const string FilterCompare = 'AbuseFilterFilterCompare';
 	public const string FilterImporter = 'AbuseFilterFilterImporter';
 	public const string FilterLookup = 'AbuseFilterFilterLookup';
