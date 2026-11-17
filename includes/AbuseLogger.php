@@ -7,6 +7,7 @@ use ManualLogEntry;
 use MediaWiki\CheckUser\Hooks;
 use MediaWiki\Config\ServiceOptions;
 use MediaWiki\Deferred\DeferredUpdates;
+use MediaWiki\Extension\AbuseFilter\Filter\Flags;
 use MediaWiki\Extension\AbuseFilter\Variables\VariableHolder;
 use MediaWiki\Extension\AbuseFilter\Variables\VariablesBlobStore;
 use MediaWiki\Extension\AbuseFilter\Variables\VariablesManager;
@@ -225,6 +226,8 @@ class AbuseLogger {
 	 */
 	private function insertLocalLogEntries( array $logRows, IDatabase $dbw ): array {
 		$varDump = $this->varBlobStore->storeVarDump( $this->vars );
+		$notifOutput = $this->options->get( 'AbuseFilterNotifications' );
+		$notifPrivate = $this->options->get( 'AbuseFilterNotificationsPrivate' );
 
 		$loggedIDs = [];
 		foreach ( $logRows as $data ) {
@@ -236,10 +239,24 @@ class AbuseLogger {
 				->execute();
 			$loggedIDs[] = $data['afl_id'] = $dbw->insertId();
 
-			// Send data to CheckUser if installed and we
-			// aren't already sending a notification to recentchanges
-			if ( ExtensionRegistry::getInstance()->isLoaded( 'CheckUser' )
-				&& strpos( $this->options->get( 'AbuseFilterNotifications' ), 'rc' ) === false
+			$shouldPublishToRC = false;
+			if ( $notifOutput !== false ) {
+				$filterID = $data['afl_filter_id'];
+				$global = $data['afl_global'];
+				$privacyLevel = $this->filterLookup->getFilter( $filterID, $global )->getPrivacyLevel();
+
+				// Send notifications only for filters with exactly FILTER_PUBLIC or FILTER_HIDDEN.
+				// Notifications for FILTER_HIDDEN filters require $wgAbuseFilterNotificationsPrivate
+				// to be enabled.
+				$shouldPublishToRC = $privacyLevel === Flags::FILTER_PUBLIC ||
+					( $privacyLevel === Flags::FILTER_HIDDEN && $notifPrivate );
+			}
+
+			// Send data to CheckUser if installed and we aren't already sending
+			// the entry to recentchanges
+			if (
+				ExtensionRegistry::getInstance()->isLoaded( 'CheckUser' ) &&
+				( !str_contains( $notifOutput ?: '', 'rc' ) || !$shouldPublishToRC )
 			) {
 				$entry = $this->newLocalLogEntryFromData( $data );
 				$user = $entry->getPerformerIdentity();
@@ -263,18 +280,12 @@ class AbuseLogger {
 				} );
 			}
 
-			if ( $this->options->get( 'AbuseFilterNotifications' ) !== false ) {
-				$filterID = $data['afl_filter_id'];
-				$global = $data['afl_global'];
-				if (
-					!$this->options->get( 'AbuseFilterNotificationsPrivate' ) &&
-					$this->filterLookup->getFilter( $filterID, $global )->isHidden()
-				) {
-					continue;
-				}
-				$entry = $this->newLocalLogEntryFromData( $data );
-				$this->publishEntry( $dbw, $entry );
+			if ( !$shouldPublishToRC ) {
+				continue;
 			}
+
+			$entry = $this->newLocalLogEntryFromData( $data );
+			$this->publishEntry( $dbw, $entry );
 		}
 		return $loggedIDs;
 	}
