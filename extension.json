@@ -214,7 +214,8 @@
 			"class": "MediaWiki\\Extension\\AbuseFilter\\Api\\CheckSyntax",
 			"services": [
 				"AbuseFilterRuleCheckerFactory",
-				"AbuseFilterPermissionManager"
+				"AbuseFilterPermissionManager",
+				"AbuseFilterFilterValidator"
 			]
 		},
 		"abusefilterevalexpression": {

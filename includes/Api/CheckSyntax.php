@@ -5,6 +5,8 @@ namespace MediaWiki\Extension\AbuseFilter\Api;
 use MediaWiki\Api\ApiBase;
 use MediaWiki\Api\ApiMain;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionManager;
+use MediaWiki\Extension\AbuseFilter\Filter\MutableFilter;
+use MediaWiki\Extension\AbuseFilter\FilterValidator;
 use MediaWiki\Extension\AbuseFilter\Parser\Exception\UserVisibleException;
 use MediaWiki\Extension\AbuseFilter\Parser\RuleCheckerFactory;
 use Wikimedia\ParamValidator\ParamValidator;
@@ -15,7 +17,8 @@ class CheckSyntax extends ApiBase {
 		ApiMain $main,
 		string $action,
 		private readonly RuleCheckerFactory $ruleCheckerFactory,
-		private readonly AbuseFilterPermissionManager $afPermManager
+		private readonly AbuseFilterPermissionManager $afPermManager,
+		private readonly FilterValidator $filterValidator
 	) {
 		parent::__construct( $main, $action );
 	}
@@ -46,10 +49,7 @@ class CheckSyntax extends ApiBase {
 			$r['warnings'] = $warnings;
 		}
 
-		if ( $result->isValid() ) {
-			// Everything went better than expected :)
-			$r['status'] = 'ok';
-		} else {
+		if ( !$result->isValid() ) {
 			$excep = $result->getException();
 			if ( !( $excep instanceof UserVisibleException ) ) {
 				throw new \UnexpectedValueException(
@@ -61,6 +61,21 @@ class CheckSyntax extends ApiBase {
 				'message' => $this->msg( $excep->getMessageObj() )->text(),
 				'character' => $excep->getPosition(),
 			];
+		} else {
+			$filter = MutableFilter::newDefault();
+			$filter->setRules( $params['filter'] );
+			$lengthStatus = $this->filterValidator->checkRuleLength( $filter );
+			if ( !$lengthStatus->isGood() ) {
+				$r = [
+					'status' => 'error',
+					'message' => $this->msg( $lengthStatus->getMessages()[0] )->text(),
+					// A byte offset, like the parser's positions, at the first character that does not fit
+					'character' => strlen( mb_strcut( $params['filter'], 0, FilterValidator::MAX_RULE_LENGTH ) ),
+				];
+			} else {
+				// Everything went better than expected :)
+				$r['status'] = 'ok';
+			}
 		}
 
 		$this->getResult()->addValue( null, $this->getModuleName(), $r );

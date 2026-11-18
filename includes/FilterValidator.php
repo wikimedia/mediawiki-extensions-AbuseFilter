@@ -27,7 +27,7 @@ class FilterValidator {
 	 * Maximum rule length in bytes, matching the af_pattern column
 	 * defined in db_patches/tables.json.
 	 */
-	private const MAX_RULE_LENGTH = 65530;
+	public const MAX_RULE_LENGTH = 65530;
 
 	/** @var string[] */
 	private $restrictedActions;
