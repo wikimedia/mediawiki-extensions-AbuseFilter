@@ -2,12 +2,15 @@
 
 namespace MediaWiki\Extension\AbuseFilter\Tests\Integration\Api;
 
+use MediaWiki\Context\DerivativeContext;
+use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterServices;
 use MediaWiki\Extension\AbuseFilter\Filter\Filter;
 use MediaWiki\Extension\AbuseFilter\Filter\Flags;
 use MediaWiki\Extension\AbuseFilter\Filter\LastEditInfo;
 use MediaWiki\Extension\AbuseFilter\Filter\MutableFilter;
 use MediaWiki\Extension\AbuseFilter\Filter\Specs;
+use MediaWiki\Extension\AbuseFilter\Pager\AbuseLogPager;
 use MediaWiki\Extension\AbuseFilter\Variables\VariableHolder;
 use MediaWiki\Permissions\SimpleAuthority;
 use MediaWiki\Tests\Api\ApiTestCase;
@@ -145,6 +148,109 @@ class QueryAbuseLogTest extends ApiTestCase {
 				$this->assertSame( 'User1', $row['details']['user_name'] );
 				$this->assertArrayNotHasKey( 'accountname', $row['details'] );
 			}
+		}
+	}
+
+	/**
+	 * Creates a public filter (ID 1) and a protected filter (ID 2), and one hit on each.
+	 */
+	private function createPublicAndProtectedFilterHits(): void {
+		$specs = [
+			'rules' => 'true',
+			'user' => 0,
+			'user_text' => 'FilterTester',
+			'timestamp' => '20190826000000',
+			'enabled' => 1,
+			'comments' => '',
+			'hit_count' => 0,
+			'throttled' => 0,
+			'deleted' => 0,
+			'actions' => [],
+			'global' => 0,
+			'group' => 'default'
+		];
+		$this->createFilter( [ 'id' => '1', 'name' => 'Public filter', 'hidden' => Flags::FILTER_PUBLIC ] + $specs );
+		$this->createFilter( [
+			'id' => '2',
+			'name' => 'Protected filter',
+			'hidden' => Flags::FILTER_USES_PROTECTED_VARS,
+		] + $specs );
+
+		AbuseFilterServices::getAbuseLoggerFactory()->newLogger(
+			$this->getExistingTestPage()->getTitle(),
+			$this->getTestUser()->getUser(),
+			VariableHolder::newFromArray( [ 'action' => 'edit', 'user_name' => 'User1' ] )
+		)->addLogEntries( [ 1 => [ 'warn' ], 2 => [ 'warn' ] ] );
+	}
+
+	private function getLogViewer( bool $canViewProtectedVariables ): SimpleAuthority {
+		$rights = [ 'abusefilter-log', 'abusefilter-log-detail' ];
+		if ( $canViewProtectedVariables ) {
+			$rights[] = 'abusefilter-access-protected-vars';
+		}
+		return new SimpleAuthority( new UserIdentityValue( 1, 'User1' ), $rights );
+	}
+
+	/**
+	 * @dataProvider provideProps
+	 */
+	public function testProtectedFilterHitsHiddenWithoutAccess( string $props ) {
+		$this->createPublicAndProtectedFilterHits();
+
+		$result = $this->doApiRequest( [
+			'action' => 'query',
+			'list' => 'abuselog',
+			'aflprop' => $props,
+		], null, null, $this->getLogViewer( false ) );
+		$rows = $result[0]['query']['abuselog'];
+		$this->assertCount( 1, $rows, 'Only the hit of the public filter is listed' );
+
+		$result = $this->doApiRequest( [
+			'action' => 'query',
+			'list' => 'abuselog',
+			'aflprop' => $props,
+		], null, null, $this->getLogViewer( true ) );
+		$this->assertCount( 2, $result[0]['query']['abuselog'], 'With access, both hits are listed' );
+	}
+
+	public static function provideProps(): array {
+		return [
+			'Without the filter name' => [ 'ids' ],
+			'With the filter name' => [ 'ids|filter' ],
+		];
+	}
+
+	/**
+	 * Special:AbuseLog and Special:AbuseLog/<id> select their rows with the query of the pager.
+	 *
+	 * @covers \MediaWiki\Extension\AbuseFilter\Pager\AbuseLogPager::getQueryInfo
+	 */
+	public function testPagerQueryHidesProtectedFilterHitsWithoutAccess() {
+		$this->createPublicAndProtectedFilterHits();
+
+		foreach ( [ false => [ '1' ], true => [ '1', '2' ] ] as $canViewProtected => $expected ) {
+			$context = new DerivativeContext( RequestContext::getMain() );
+			$context->setAuthority( $this->getLogViewer( (bool)$canViewProtected ) );
+			$services = $this->getServiceContainer();
+			$pager = new AbuseLogPager(
+				$context,
+				$services->getLinkRenderer(),
+				[],
+				$services->getLinkBatchFactory(),
+				$services->getPermissionManager(),
+				AbuseFilterServices::getPermissionManager(),
+				'AbuseLog'
+			);
+			$info = $pager->getQueryInfo();
+			$ids = $this->getDb()->newSelectQueryBuilder()
+				->tables( $info['tables'] )
+				->fields( 'afl_filter_id' )
+				->where( $info['conds'] )
+				->joinConds( $info['join_conds'] )
+				->orderBy( 'afl_filter_id' )
+				->caller( __METHOD__ )
+				->fetchFieldValues();
+			$this->assertSame( $expected, array_map( 'strval', $ids ) );
 		}
 	}
 

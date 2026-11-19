@@ -276,6 +276,11 @@ class AbuseFilterViewExamine extends AbuseFilterView {
 			// Conservatively assume that it's hidden and protected, like in AbuseLogPager::doFormatRow
 			$privacyLevel = Flags::FILTER_HIDDEN | Flags::FILTER_USES_PROTECTED_VARS;
 		}
+		if ( !$this->afPermManager->canSeeHitsOfFilter( $performer, $privacyLevel ) ) {
+			// Special:AbuseLog does not show this entry. Do not show that it exists.
+			$out->addWikiMsg( 'abusefilter-examine-notfound' );
+			return;
+		}
 		if ( !$this->afPermManager->canSeeLogDetailsForFilter( $performer, $privacyLevel ) ) {
 			$out->addWikiMsg( 'abusefilter-log-cannot-see-details' );
 			return;

@@ -761,7 +761,10 @@ class SpecialAbuseLog extends AbuseFilterSpecialPage {
 				}
 			}
 
-			if ( !$this->afPermissionManager->canSeeLogDetailsForFilter( $performer, $privacyLevel ) ) {
+			if ( !$this->afPermissionManager->canSeeHitsOfFilter( $performer, (int)$privacyLevel ) ) {
+				// The list does not show this entry. Do not show that it exists.
+				$error = 'abusefilter-log-nonexistent';
+			} elseif ( !$this->afPermissionManager->canSeeLogDetailsForFilter( $performer, $privacyLevel ) ) {
 				$error = 'abusefilter-log-cannot-see-details';
 			} else {
 				$visibility = self::getEntryVisibilityForUser( $row, $performer, $this->afPermissionManager );

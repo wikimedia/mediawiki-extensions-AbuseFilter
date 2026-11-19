@@ -193,6 +193,11 @@ class AbuseLogPager extends ReverseChronologicalPager {
 			$privacyLevel = $row->af_hidden;
 		}
 
+		if ( $isListItem && !$this->afPermissionManager->canSeeHitsOfFilter( $performer, (int)$privacyLevel ) ) {
+			// The entry shows that a protected variable matched the filter.
+			return '';
+		}
+
 		if ( $this->afPermissionManager->canSeeLogDetailsForFilter( $performer, $privacyLevel ) ) {
 			$actionLinks = [];
 
@@ -396,6 +401,14 @@ class AbuseLogPager extends ReverseChronologicalPager {
 
 		if ( !$this->afPermissionManager->canSeeHiddenLogEntries( $this->getAuthority() ) ) {
 			$info['conds']['afl_deleted'] = 0;
+		}
+
+		if ( !$this->afPermissionManager->canViewProtectedVariables( $this->getAuthority() ) ) {
+			// The hits of protected filters are not visible without access. This removes the hits of
+			// local filters in the query. For global filters, the privacy level is in the central
+			// database: doFormatRow() and the callers that look up one entry check these.
+			$info['conds'][] = '(afl_global = 1 OR af_hidden IS NULL OR ' .
+				$this->mDb->bitAnd( 'af_hidden', Flags::FILTER_USES_PROTECTED_VARS ) . ' = 0)';
 		}
 
 		return $info;
