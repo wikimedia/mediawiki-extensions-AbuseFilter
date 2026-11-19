@@ -4,6 +4,7 @@ use MediaWiki\Config\ServiceOptions;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterLogDetailsLookup;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionManager as PermManager;
+use MediaWiki\Extension\AbuseFilter\AbuseLogConditionFactory;
 use MediaWiki\Extension\AbuseFilter\AbuseLoggerFactory;
 use MediaWiki\Extension\AbuseFilter\BlockAutopromoteStore;
 use MediaWiki\Extension\AbuseFilter\BlockedDomains\BlockedDomainConfigProvider;
@@ -447,6 +448,16 @@ return [
 			$services->getConnectionProvider(),
 			$services->get( PermManager::SERVICE_NAME ),
 			$services->get( FilterLookup::SERVICE_NAME )
+		);
+	},
+	AbuseLogConditionFactory::SERVICE_NAME => static function (
+		MediaWikiServices $services
+	): AbuseLogConditionFactory {
+		return new AbuseLogConditionFactory(
+			$services->getConnectionProvider(),
+			$services->get( CentralDBManager::SERVICE_NAME ),
+			$services->get( PermManager::SERVICE_NAME ),
+			$services->get( FilterLookup::SERVICE_NAME ),
 		);
 	},
 	// b/c for extensions

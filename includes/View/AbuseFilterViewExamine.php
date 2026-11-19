@@ -323,6 +323,12 @@ class AbuseFilterViewExamine extends AbuseFilterView {
 			$filter->setProtected( true );
 			$filter->setHidden( true );
 		}
+		if ( !$this->afPermManager->canSeeHitOfFilterIgnoringVariables( $performer, $filter ) ) {
+			// Special:AbuseLog does not show this entry. Do not show that it exists.
+			$out->addWikiMsg( 'abusefilter-examine-notfound' );
+			return;
+		}
+
 		if ( !$this->afPermManager->canSeeLogDetailsForFilter( $performer, $filter ) ) {
 			$out->addWikiMsg( 'abusefilter-log-cannot-see-details' );
 			return;

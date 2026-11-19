@@ -23,6 +23,7 @@ use MediaWiki\Api\ApiBase;
 use MediaWiki\Api\ApiQuery;
 use MediaWiki\Api\ApiQueryBase;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionManager;
+use MediaWiki\Extension\AbuseFilter\AbuseLogConditionFactory;
 use MediaWiki\Extension\AbuseFilter\AbuseLoggerFactory;
 use MediaWiki\Extension\AbuseFilter\CentralDBNotAvailableException;
 use MediaWiki\Extension\AbuseFilter\Filter\FilterNotFoundException;
@@ -58,6 +59,7 @@ class QueryAbuseLog extends ApiQueryBase {
 	private UserFactory $userFactory;
 	private AbuseLoggerFactory $abuseLoggerFactory;
 	private RuleCheckerFactory $ruleCheckerFactory;
+	private AbuseLogConditionFactory $abuseLogConditionFactory;
 
 	public function __construct(
 		ApiQuery $query,
@@ -68,7 +70,8 @@ class QueryAbuseLog extends ApiQueryBase {
 		VariablesManager $afVariablesManager,
 		UserFactory $userFactory,
 		AbuseLoggerFactory $abuseLoggerFactory,
-		RuleCheckerFactory $ruleCheckerFactory
+		RuleCheckerFactory $ruleCheckerFactory,
+		AbuseLogConditionFactory $abuseLogConditionFactory
 	) {
 		parent::__construct( $query, $moduleName, 'afl' );
 		$this->afFilterLookup = $afFilterLookup;
@@ -78,6 +81,7 @@ class QueryAbuseLog extends ApiQueryBase {
 		$this->userFactory = $userFactory;
 		$this->abuseLoggerFactory = $abuseLoggerFactory;
 		$this->ruleCheckerFactory = $ruleCheckerFactory;
+		$this->abuseLogConditionFactory = $abuseLogConditionFactory;
 	}
 
 	/**
@@ -233,6 +237,7 @@ class QueryAbuseLog extends ApiQueryBase {
 		}
 
 		$this->addWhereIf( [ 'afl_deleted' => 0 ], !$this->afPermManager->canSeeHiddenLogEntries( $performer ) );
+		$this->addWhere( $this->abuseLogConditionFactory->getFilterVisibilityConds( $performer ) );
 
 		if ( $searchFilters ) {
 			// @todo Avoid code duplication with SpecialAbuseLog::showList

@@ -282,6 +282,39 @@ class AbuseFilterPermissionManager {
 	}
 
 	/**
+	 * Checks if a user can see the hits of the given filter: that a log entry of the filter exists,
+	 * in a list or in a count of log entries. {@link AbuseLogConditionFactory::getFilterVisibilityConds}
+	 * is the same rule for a query. For one log entry, see {@link self::canSeeHitOfFilterIgnoringVariables}.
+	 *
+	 * @since 1.48
+	 */
+	public function canSeeHitsOfFilter( Authority $performer, AbstractFilter $filter ): bool {
+		if ( $filter->isProtected() ) {
+			return $this->canViewProtectedVariablesInFilter( $performer, $filter )->isGood();
+		}
+
+		return true;
+	}
+
+	/**
+	 * Checks if a user can see that one log entry of the given filter exists. Unlike
+	 * {@link self::canSeeHitsOfFilter}, this does not check the protected variables in the current
+	 * rules of the filter. The variables in the log entry can be different. The caller must check
+	 * access to the variables in the log entry, as {@link self::canSeeLogDetailsForFilter} says.
+	 *
+	 * @since 1.48
+	 */
+	public function canSeeHitOfFilterIgnoringVariables( Authority $performer, AbstractFilter $filter ): bool {
+		if ( $filter->isProtected() ) {
+			// Without the general right, the user cannot see the variables of any log entry.
+			$canViewSomeProtectedVariables = $this->canViewProtectedVariables( $performer, [] )->isGood();
+			return $canViewSomeProtectedVariables;
+		}
+
+		return true;
+	}
+
+	/**
 	 * Checks if a user can see log details associated with a given filter.
 	 *
 	 * If the filter is protected, you should call {@link self::canViewProtectedVariables} providing the variables

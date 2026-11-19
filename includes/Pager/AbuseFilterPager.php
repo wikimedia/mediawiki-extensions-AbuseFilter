@@ -113,6 +113,23 @@ class AbuseFilterPager extends TablePager {
 			}
 			if ( !$this->afPermManager->canViewProtectedVariables( $performer, [] )->isGood() ) {
 				$disallowedBitMask |= Flags::FILTER_USES_PROTECTED_VARS;
+			} else {
+				// The user can see some protected variables. Exclude the filters with variables that
+				// the user cannot see, like ::canSeeHitsOfFilter() in AbuseFilterPermissionManager.
+				$protectedRows = $this->filterLookup->getAbuseFilterQueryBuilder( $dbr )
+					->where( $dbr->bitAnd( 'af_hidden', Flags::FILTER_USES_PROTECTED_VARS ) . ' != 0' )
+					->caller( __METHOD__ )
+					->fetchResultSet();
+				$disallowedIds = [];
+				foreach ( $protectedRows as $row ) {
+					$filter = $this->filterLookup->filterFromRow( $row, [] );
+					if ( !$this->afPermManager->canSeeHitsOfFilter( $performer, $filter ) ) {
+						$disallowedIds[] = (int)$row->af_id;
+					}
+				}
+				if ( $disallowedIds ) {
+					$this->conds[] = $dbr->expr( 'af_id', '!=', $disallowedIds );
+				}
 			}
 
 			if ( $disallowedBitMask !== 0 ) {
@@ -317,7 +334,10 @@ class AbuseFilterPager extends TablePager {
 			case 'af_hit_count':
 				// We don't need the actual $actions here.
 				$filter = $this->filterLookup->filterFromRow( $row, [] );
-				if ( $this->afPermManager->canSeeLogDetailsForFilter( $this->getAuthority(), $filter ) ) {
+				if (
+					$this->afPermManager->canSeeLogDetailsForFilter( $this->getAuthority(), $filter ) &&
+					$this->afPermManager->canSeeHitsOfFilter( $this->getAuthority(), $filter )
+				) {
 					$count_display = $this->msg( 'abusefilter-hitcount' )
 						->numParams( $value )->text();
 					$link = $linkRenderer->makeKnownLink(

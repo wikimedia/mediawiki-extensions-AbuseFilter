@@ -8,6 +8,7 @@ use MediaWiki\Cache\LinkBatchFactory;
 use MediaWiki\Extension\AbuseFilter\AbuseFilter;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionManager;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterServices;
+use MediaWiki\Extension\AbuseFilter\AbuseLogConditionFactory;
 use MediaWiki\Extension\AbuseFilter\AbuseLoggerFactory;
 use MediaWiki\Extension\AbuseFilter\CentralDBNotAvailableException;
 use MediaWiki\Extension\AbuseFilter\Consequences\ConsequencesRegistry;
@@ -121,6 +122,7 @@ class SpecialAbuseLog extends AbuseFilterSpecialPage {
 	private FilterLookup $filterLookup;
 	private TempUserConfig $tempUserConfig;
 	private ExtensionRegistry $extensionRegistry;
+	private AbuseLogConditionFactory $abuseLogConditionFactory;
 
 	public function __construct(
 		LBFactory $lbFactory,
@@ -136,7 +138,8 @@ class SpecialAbuseLog extends AbuseFilterSpecialPage {
 		AbuseLoggerFactory $abuseLoggerFactory,
 		FilterLookup $filterLookup,
 		TempUserConfig $tempUserConfig,
-		ExtensionRegistry $extensionRegistry
+		ExtensionRegistry $extensionRegistry,
+		AbuseLogConditionFactory $abuseLogConditionFactory
 	) {
 		parent::__construct( self::PAGE_NAME, 'abusefilter-log', $afPermissionManager );
 		$this->lbFactory = $lbFactory;
@@ -154,6 +157,7 @@ class SpecialAbuseLog extends AbuseFilterSpecialPage {
 		$this->filterLookup = $filterLookup;
 		$this->tempUserConfig = $tempUserConfig;
 		$this->extensionRegistry = $extensionRegistry;
+		$this->abuseLogConditionFactory = $abuseLogConditionFactory;
 	}
 
 	/**
@@ -484,6 +488,11 @@ class SpecialAbuseLog extends AbuseFilterSpecialPage {
 			}
 		}
 
+		$conds = array_merge(
+			$conds,
+			$this->abuseLogConditionFactory->getFilterVisibilityConds( $performer )
+		);
+
 		if ( $this->mSearchPeriodStart ) {
 			$conds[] = $dbr->expr( 'afl_timestamp', '>=',
 				$dbr->timestamp( strtotime( $this->mSearchPeriodStart ) ) );
@@ -764,6 +773,12 @@ class SpecialAbuseLog extends AbuseFilterSpecialPage {
 			$filter = MutableFilter::newDefault();
 			$filter->setHidden( true );
 			$filter->setProtected( true );
+		}
+
+		if ( !$this->afPermissionManager->canSeeHitOfFilterIgnoringVariables( $performer, $filter ) ) {
+			// The list does not show this entry. Do not show that it exists.
+			$out->addWikiMsg( 'abusefilter-log-nonexistent' );
+			return;
 		}
 
 		if ( !$this->afPermissionManager->canSeeLogDetailsForFilter( $performer, $filter ) ) {

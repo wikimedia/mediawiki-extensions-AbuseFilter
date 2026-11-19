@@ -218,6 +218,16 @@ class AbuseFilterServices {
 
 	/**
 	 * @param ContainerInterface|null $services
+	 * @return AbuseLogConditionFactory
+	 */
+	public static function getAbuseLogConditionFactory(
+		?ContainerInterface $services = null
+	): AbuseLogConditionFactory {
+		return ( $services ?? MediaWikiServices::getInstance() )->get( AbuseLogConditionFactory::SERVICE_NAME );
+	}
+
+	/**
+	 * @param ContainerInterface|null $services
 	 * @return UpdateHitCountWatcher
 	 */
 	public static function getUpdateHitCountWatcher( ?ContainerInterface $services = null ): UpdateHitCountWatcher {

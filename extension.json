@@ -96,7 +96,8 @@
 				"AbuseFilterAbuseLoggerFactory",
 				"AbuseFilterFilterLookup",
 				"TempUserConfig",
-				"ExtensionRegistry"
+				"ExtensionRegistry",
+				"AbuseFilterAbuseLogConditionFactory"
 			]
 		},
 		"AbuseFilter": {
@@ -259,7 +260,8 @@
 				"AbuseFilterVariablesManager",
 				"UserFactory",
 				"AbuseFilterAbuseLoggerFactory",
-				"AbuseFilterRuleCheckerFactory"
+				"AbuseFilterRuleCheckerFactory",
+				"AbuseFilterAbuseLogConditionFactory"
 			]
 		},
 		"abusefilters": {
