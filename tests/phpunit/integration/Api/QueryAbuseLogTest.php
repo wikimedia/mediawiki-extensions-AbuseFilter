@@ -262,6 +262,52 @@ class QueryAbuseLogTest extends ApiTestCase {
 			->assertFieldValue( 1 );
 	}
 
+	public function testDetailsWhenEntryHasProtectedVariableThatUserCannotSee(): void {
+		$this->truncateTable( 'logging' );
+
+		$this->setTemporaryHook(
+			'AbuseFilterCanViewProtectedVariables',
+			static function ( $performer, $variables, $status ) {
+				if ( in_array( 'user_unnamed_ip', $variables ) ) {
+					$status->fatal( 'test-error' );
+				}
+			}
+		);
+		// The current rules of filter 1 do not use user_unnamed_ip, so its entries are listed. The entries
+		// still have user_unnamed_ip, which the filter used when it matched.
+		$this->getDb()->newUpdateQueryBuilder()
+			->update( 'abuse_filter' )
+			->set( [ 'af_pattern' => 'user_name = "x"' ] )
+			->where( [ 'af_id' => 1 ] )
+			->caller( __METHOD__ )
+			->execute();
+
+		[ $result ] = $this->doApiRequest( [
+			'action' => 'query',
+			'list' => 'abuselog',
+			'aflfilter' => 1,
+			'aflprop' => 'ids|details',
+		], null, false, $this->authorityCanViewProtectedVar );
+
+		$entries = $result['query']['abuselog'];
+		$this->assertCount( 2, $entries );
+		foreach ( $entries as $entry ) {
+			// Do not show that the filter used the variable, not even with a blank value.
+			$this->assertSame( [], $entry['details'] );
+		}
+
+		// No protected variable values were shown, so no access was logged.
+		$this->newSelectQueryBuilder()
+			->select( 'COUNT(*)' )
+			->from( 'logging' )
+			->where( [
+				'log_action' => 'view-protected-var-value',
+				'log_type' => ProtectedVarsAccessLogger::LOG_TYPE,
+			] )
+			->caller( __METHOD__ )
+			->assertFieldValue( 0 );
+	}
+
 	public function testPaginationContinuation(): void {
 		// Test pagination with limit and continuation
 		[ $res1 ] = $this->doApiRequest( [
