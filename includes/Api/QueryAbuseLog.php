@@ -231,6 +231,7 @@ class QueryAbuseLog extends ApiQueryBase {
 		}
 
 		$this->addWhereIf( [ 'afl_deleted' => 0 ], !$this->afPermManager->canSeeHiddenLogEntries( $performer ) );
+		$this->addWhere( $this->abuseLogConditionFactory->getFilterVisibilityConds( $performer ) );
 
 		if ( $searchFilters ) {
 			// @todo Avoid code duplication with SpecialAbuseLog::showList
