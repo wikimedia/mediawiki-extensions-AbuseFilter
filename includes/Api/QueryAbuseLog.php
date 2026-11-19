@@ -360,11 +360,18 @@ class QueryAbuseLog extends ApiQueryBase {
 				if ( $canSeeDetails ) {
 					$vars = $this->afVariablesBlobStore->loadVarDump( $row );
 					$varManager = $this->afVariablesManager;
-					$entry['details'] = $varManager->exportAllVars( $vars );
+					$details = $varManager->exportAllVars( $vars );
 
+					// If the log contains protected variables the user cannot see, don't show them the
+					// details even if they can see the associated filter. Otherwise, the names of the
+					// protected variables show which variables the filter used.
 					$usedProtectedVars = $this->afPermManager
-						->getUsedProtectedVariables( array_keys( $entry['details'] ) );
-					if ( $usedProtectedVars ) {
+						->getUsedProtectedVariables( array_keys( $details ) );
+					if ( !$usedProtectedVars || $canViewProtected ) {
+						$entry['details'] = $details;
+					}
+
+					if ( $entry['details'] && $usedProtectedVars ) {
 						// Unset the variable if the user can't see protected variables
 						// Additionally, a protected variable is considered used if the key exists
 						// but since it can have a null value, check isset before logging access
