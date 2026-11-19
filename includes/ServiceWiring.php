@@ -460,7 +460,10 @@ return [
 	): AbuseLogConditionFactory {
 		return new AbuseLogConditionFactory(
 			$services->getConnectionProvider(),
-			$services->getTempUserConfig()
+			$services->getTempUserConfig(),
+			$services->get( CentralDBManager::SERVICE_NAME ),
+			$services->get( PermManager::SERVICE_NAME ),
+			$services->get( FilterLookup::SERVICE_NAME ),
 		);
 	},
 	ServiceNames::TemporaryAccountIPsViewerSpecification => static function (
