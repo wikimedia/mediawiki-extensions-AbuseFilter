@@ -4,6 +4,8 @@ namespace MediaWiki\Extension\AbuseFilter\Tests\Unit;
 
 use MediaWiki\Extension\AbuseFilter\EditStashCache;
 use MediaWiki\Extension\AbuseFilter\KeywordsManager;
+use MediaWiki\Extension\AbuseFilter\Parser\AFPData;
+use MediaWiki\Extension\AbuseFilter\Variables\LazyLoadedVariable;
 use MediaWiki\Extension\AbuseFilter\Variables\LazyVariableComputer;
 use MediaWiki\Extension\AbuseFilter\Variables\VariableHolder;
 use MediaWiki\Extension\AbuseFilter\Variables\VariablesManager;
@@ -20,22 +22,27 @@ use Wikimedia\Stats\UnitTestingHelper;
  */
 class EditStashCacheTest extends MediaWikiUnitTestCase {
 
-	private function getVariablesManager(): VariablesManager {
+	private function getVariablesManager( ?LazyVariableComputer $lazyComputer = null ): VariablesManager {
 		return new VariablesManager(
 			$this->createMock( KeywordsManager::class ),
-			$this->createMock( LazyVariableComputer::class )
+			$lazyComputer ?? $this->createMock( LazyVariableComputer::class )
 		);
 	}
 
 	/**
 	 * @return array{0:EditStashCache,1:UnitTestingHelper}
 	 */
-	private function newStashCache( BagOStuff $cache, LoggerInterface $logger, TitleValue $title ): array {
+	private function newStashCache(
+		BagOStuff $cache,
+		LoggerInterface $logger,
+		TitleValue $title,
+		?LazyVariableComputer $lazyComputer = null
+	): array {
 		$statsHelper = StatsFactory::newUnitTestingHelper()->withComponent( 'AbuseFilter' );
 		$stash = new EditStashCache(
 			$cache,
 			$statsHelper->getStatsFactory(),
-			$this->getVariablesManager(),
+			$this->getVariablesManager( $lazyComputer ),
 			$logger,
 			$title,
 			'default'
@@ -128,4 +135,95 @@ class EditStashCacheTest extends MediaWikiUnitTestCase {
 		$this->assertSame( 1, $statsHelper->count( 'check_stash_total{result="miss"}' ) );
 	}
 
+	/**
+	 * @dataProvider provideLazyLoadedVariables
+	 */
+	public function testLazyLoadedVariables(
+		bool $requestDependent,
+		bool $computedForStash,
+		string $stashValue,
+		string $saveValue,
+		bool $expectHit
+	): void {
+		// The variable should only be computed for the save if it is request dependent, and it was
+		// computed when running the filters for the stashed edit
+		$lazyComputer = $this->createMock( LazyVariableComputer::class );
+		$lazyComputer->expects( $requestDependent && $computedForStash ? $this->once() : $this->never() )
+			->method( 'compute' )
+			->willReturnCallback(
+				static fn ( LazyLoadedVariable $var ) => AFPData::newFromPHPVar( $var->getParameters()['value'] )
+			);
+		[ $stash, $statsHelper ] = $this->newStashCache(
+			new HashBagOStuff(),
+			$this->createMock( LoggerInterface::class ),
+			new TitleValue( NS_MAIN, 'Some title' ),
+			$lazyComputer
+		);
+
+		$stashHolder = VariableHolder::newFromArray( [ 'page_title' => 'Title' ] );
+		$stashHolder->setLazyLoadVar( 'lazy_var', 'compute-lazy-var', [ 'value' => $stashValue ], $requestDependent );
+		// Simulate running the filters for the stashed edit
+		$evaluatedHolder = clone $stashHolder;
+		if ( $computedForStash ) {
+			$evaluatedHolder->setComputedLazyVar(
+				'lazy_var',
+				$stashHolder->getVarThrow( 'lazy_var' ),
+				AFPData::newFromPHPVar( $stashValue )
+			);
+		}
+		$data = [ 'foo' => 'bar' ];
+		$stash->store( $stashHolder, $data, $evaluatedHolder );
+
+		$saveHolder = VariableHolder::newFromArray( [ 'page_title' => 'Title' ] );
+		$saveHolder->setLazyLoadVar( 'lazy_var', 'compute-lazy-var', [ 'value' => $saveValue ], $requestDependent );
+		$value = $stash->seek( $saveHolder );
+
+		if ( $expectHit ) {
+			$this->assertArrayEquals( $data, $value );
+			$this->assertSame( 1, $statsHelper->count( 'check_stash_total{result="hit"}' ) );
+		} else {
+			$this->assertFalse( $value );
+			$this->assertSame( 1, $statsHelper->count( 'check_stash_total{result="miss"}' ) );
+		}
+	}
+
+	public static function provideLazyLoadedVariables(): array {
+		return [
+			'Not request dependent, computed for stash, same value' => [
+				'requestDependent' => false,
+				'computedForStash' => true,
+				'stashValue' => 'foo',
+				'saveValue' => 'foo',
+				'expectHit' => true,
+			],
+			'Not request dependent, computed for stash, different value' => [
+				'requestDependent' => false,
+				'computedForStash' => true,
+				'stashValue' => 'foo',
+				'saveValue' => 'bar',
+				'expectHit' => true,
+			],
+			'Request dependent, not computed for stash, different value' => [
+				'requestDependent' => true,
+				'computedForStash' => false,
+				'stashValue' => 'foo',
+				'saveValue' => 'bar',
+				'expectHit' => true,
+			],
+			'Request dependent, computed for stash, same value' => [
+				'requestDependent' => true,
+				'computedForStash' => true,
+				'stashValue' => 'foo',
+				'saveValue' => 'foo',
+				'expectHit' => true,
+			],
+			'Request dependent, computed for stash, different value' => [
+				'requestDependent' => true,
+				'computedForStash' => true,
+				'stashValue' => 'foo',
+				'saveValue' => 'bar',
+				'expectHit' => false,
+			],
+		];
+	}
 }

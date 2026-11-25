@@ -3,6 +3,7 @@
 namespace MediaWiki\Extension\AbuseFilter;
 
 use InvalidArgumentException;
+use MediaWiki\Extension\AbuseFilter\Parser\AFPData;
 use MediaWiki\Extension\AbuseFilter\Variables\VariableHolder;
 use MediaWiki\Extension\AbuseFilter\Variables\VariablesManager;
 use MediaWiki\Linker\LinkTarget;
@@ -15,7 +16,7 @@ use Wikimedia\Stats\StatsFactory;
  */
 class EditStashCache {
 
-	private const CACHE_VERSION = 'v5';
+	private const string CACHE_VERSION = 'v6';
 
 	public function __construct(
 		private readonly BagOStuff $cache,
@@ -28,12 +29,23 @@ class EditStashCache {
 	}
 
 	/**
-	 * @param VariableHolder $vars For creating the key
+	 * @param VariableHolder $vars For creating the key, as they were before running the filters
 	 * @param array $data Data to store
+	 * @param VariableHolder|null $evaluatedVars The variables after running the filters. Used to
+	 *   find the request dependent lazy-loaded variables which were computed while running the filters, so
+	 *   that ::seek can check that their value is the same.
 	 */
-	public function store( VariableHolder $vars, array $data ): void {
+	public function store( VariableHolder $vars, array $data, ?VariableHolder $evaluatedVars = null ): void {
+		$computedLazyVars = [];
+		foreach ( $evaluatedVars?->getComputedLazyVars() ?? [] as $varName => $placeholder ) {
+			$value = $evaluatedVars->getVarThrow( $varName );
+			if ( $placeholder->isRequestDependent() && $value instanceof AFPData ) {
+				$computedLazyVars[$varName] = $value->toNative();
+			}
+		}
+
 		$key = $this->getStashKey( $vars );
-		$this->cache->set( $key, $data, BagOStuff::TTL_MINUTE );
+		$this->cache->set( $key, [ 'data' => $data, 'computedLazyVars' => $computedLazyVars ], BagOStuff::TTL_MINUTE );
 		$this->logCache( 'store', $key );
 	}
 
@@ -46,9 +58,32 @@ class EditStashCache {
 	public function seek( VariableHolder $vars ) {
 		$key = $this->getStashKey( $vars );
 		$value = $this->cache->get( $key );
+		if ( $value !== false && !$this->areComputedLazyVarsUnchanged( $vars, $value['computedLazyVars'] ) ) {
+			$value = false;
+		}
 		$status = $value !== false ? 'hit' : 'miss';
 		$this->logCache( $status, $key );
-		return $value;
+		return $value !== false ? $value['data'] : false;
+	}
+
+	/**
+	 * Checks that the request dependent lazy-loaded variables which were computed during the action
+	 * that called {@link self::store} have the same value now.
+	 *
+	 * @param VariableHolder $vars
+	 * @param array<string,mixed> $computedLazyVars Map of variable name to the value computed for the stashed edit
+	 * @return bool
+	 */
+	private function areComputedLazyVarsUnchanged( VariableHolder $vars, array $computedLazyVars ): bool {
+		foreach ( $computedLazyVars as $varName => $stashedValue ) {
+			if (
+				!$vars->varIsSet( $varName ) ||
+				$this->variablesManager->getVar( $vars, $varName )->toNative() !== $stashedValue
+			) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**

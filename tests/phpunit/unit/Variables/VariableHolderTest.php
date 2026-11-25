@@ -171,6 +171,33 @@ class VariableHolderTest extends MediaWikiUnitTestCase {
 		$this->assertEquals( $exp, $vars->getVars()[$var] );
 	}
 
+	public function testLazyLoaderRequestDependent(): void {
+		$vars = new VariableHolder();
+		$vars->setLazyLoadVar( 'foobar', 'compute-foo', [], true );
+		$this->assertEquals(
+			new LazyLoadedVariable( 'compute-foo', [], true ),
+			$vars->getVars()['foobar']
+		);
+	}
+
+	public function testComputedLazyVars(): void {
+		$vars = new VariableHolder();
+		$vars->setVar( 'not_lazy', 'foo' );
+		$vars->setLazyLoadVar( 'computed', 'compute-foo', [] );
+		$vars->setLazyLoadVar( 'not_computed', 'compute-foo', [] );
+		$this->assertSame( [], $vars->getComputedLazyVars(), 'Nothing computed yet' );
+
+		$placeholder = $vars->getVarThrow( 'computed' );
+		$value = new AFPData( AFPData::DSTRING, 'bar' );
+		$vars->setComputedLazyVar( 'computed', $placeholder, $value );
+		$this->assertSame( $value, $vars->getVarThrow( 'computed' ), 'Value is set' );
+		$this->assertSame( [ 'computed' => $placeholder ], $vars->getComputedLazyVars() );
+
+		$copy = new VariableHolder();
+		$copy->addHolders( $vars );
+		$this->assertSame( [ 'computed' => $placeholder ], $copy->getComputedLazyVars(), 'Copied by addHolders' );
+	}
+
 	public function testRemoveVar() {
 		$vars = new VariableHolder();
 		$varName = 'foo';
