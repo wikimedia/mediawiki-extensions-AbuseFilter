@@ -65,7 +65,7 @@ class VariablesManager {
 					return $this->getVar( $holder, $varName );
 				};
 				$value = $this->lazyComputer->compute( $variable, $holder, $getVarCB );
-				$holder->setVar( $varName, $value );
+				$holder->setComputedLazyVar( $varName, $variable, $value );
 				return $value;
 			} elseif ( $variable instanceof AFPData ) {
 				return $variable;

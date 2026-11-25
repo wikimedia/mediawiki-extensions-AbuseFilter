@@ -214,7 +214,7 @@ class FilterRunner {
 			'data' => $runnerData->toArray(),
 		];
 
-		$this->stashCache->store( $origVars, $cacheData );
+		$this->stashCache->store( $origVars, $cacheData, $this->vars );
 
 		return Status::newGood();
 	}

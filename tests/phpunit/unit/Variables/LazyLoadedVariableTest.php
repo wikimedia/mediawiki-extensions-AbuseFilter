@@ -17,5 +17,9 @@ class LazyLoadedVariableTest extends MediaWikiUnitTestCase {
 		$obj = new LazyLoadedVariable( $method, $params );
 		$this->assertSame( $method, $obj->getMethod(), 'method' );
 		$this->assertSame( $params, $obj->getParameters(), 'params' );
+		$this->assertFalse( $obj->isRequestDependent(), 'request dependent' );
+
+		$obj = new LazyLoadedVariable( $method, $params, true );
+		$this->assertTrue( $obj->isRequestDependent(), 'request dependent when set' );
 	}
 }

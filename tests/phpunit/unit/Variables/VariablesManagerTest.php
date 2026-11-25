@@ -179,6 +179,19 @@ class VariablesManagerTest extends MediaWikiUnitTestCase {
 		}
 	}
 
+	public function testGetVarTracksComputedLazyVar(): void {
+		$value = new AFPData( AFPData::DSTRING, 'foobarbaz' );
+		$lazyComputer = $this->createMock( LazyVariableComputer::class );
+		$lazyComputer->method( 'compute' )->willReturn( $value );
+		$holder = new VariableHolder();
+		$holder->setLazyLoadVar( 'foo', 'compute-foo', [], true );
+		$placeholder = $holder->getVarThrow( 'foo' );
+
+		$this->assertSame( $value, $this->getManager( $lazyComputer )->getVar( $holder, 'foo' ) );
+		$this->assertSame( $value, $holder->getVarThrow( 'foo' ) );
+		$this->assertSame( [ 'foo' => $placeholder ], $holder->getComputedLazyVars() );
+	}
+
 	public static function provideGetVar(): iterable {
 		$vars = new VariableHolder();
 
