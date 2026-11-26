@@ -265,8 +265,9 @@ class AbuseFilterPermissionManager {
 	}
 
 	public function canViewPrivateFiltersLogs( Authority $performer ): bool {
-		return $this->canViewPrivateFilters( $performer ) ||
-			$performer->isAllowed( 'abusefilter-log-private' );
+		return ( $this->canViewPrivateFilters( $performer, false ) ||
+			$performer->isAllowed( 'abusefilter-log-private' ) ) &&
+			!self::isSitewideBlocked( $performer, true );
 	}
 
 	public function canViewAbuseLog( Authority $performer ): bool {
