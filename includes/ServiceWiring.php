@@ -447,7 +447,8 @@ return [
 		return new AbuseFilterLogDetailsLookup(
 			$services->getConnectionProvider(),
 			$services->get( PermManager::SERVICE_NAME ),
-			$services->get( FilterLookup::SERVICE_NAME )
+			$services->get( FilterLookup::SERVICE_NAME ),
+			$services->get( VariablesBlobStore::SERVICE_NAME )
 		);
 	},
 	AbuseLogConditionFactory::SERVICE_NAME => static function (

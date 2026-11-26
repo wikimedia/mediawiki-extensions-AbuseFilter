@@ -257,17 +257,28 @@ class AbuseFilterPermissionManager {
 	 * Check whether an authority can see IP addresses for logs of a given filter. This may
 	 * differ depending on whether the log entry performer is a temporary user.
 	 *
+	 * If the filter is protected, the user must also be able to see the protected variables
+	 * that were stored in the log entry, because the IP is as sensitive as those variables.
+	 *
 	 * @param Authority $performer
 	 * @param AbstractFilter $filter
 	 * @param string $userName Name of the performing user for the log entry
+	 * @param string[] $logVariables Names of the variables stored in the log entry. Only used
+	 *   if the filter is protected.
 	 * @return bool
 	 */
 	public function canSeeIPForFilterLog(
 		Authority $performer,
 		AbstractFilter $filter,
-		string $userName
+		string $userName,
+		array $logVariables
 	) {
-		if ( $this->canSeeLogDetailsForFilter( $performer, $filter ) ) {
+		if (
+			$this->canSeeLogDetailsForFilter( $performer, $filter ) && (
+				!$filter->isProtected() ||
+				$this->canViewProtectedVariables( $performer, $logVariables )->isGood()
+			)
+		) {
 			return true;
 		}
 
