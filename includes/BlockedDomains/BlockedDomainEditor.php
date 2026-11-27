@@ -153,8 +153,9 @@ class BlockedDomainEditor {
 	private function doDomainRow( $domain, $showManageActions ) {
 		$newRow = Html::rawElement( 'td', [], Html::element( 'code', [], $domain['domain'] ) );
 
-		$newRow .= Html::rawElement( 'td', [],
-			$this->context->getOutput()->parseInlineAsInterface( $domain['notes'] )
+		// The list is a JSON page that can be edited by hand, so the notes may be missing (T434758)
+		$newRow .= Html::rawElement( 'td', [ 'class' => 'mw-abusefilter-blockeddomains-notes' ],
+			$this->context->getOutput()->parseInlineAsInterface( $domain['notes'] ?? '' )
 		);
 
 		if ( $showManageActions ) {
