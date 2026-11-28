@@ -446,13 +446,12 @@ class SpecialAbuseLog extends AbuseFilterSpecialPage {
 
 		$searchFilters = [];
 		if ( $this->mSearchFilter ) {
-			$rawFilters = array_map( 'trim', explode( '|', $this->mSearchFilter ) );
 			// Map of [ [ id, global ], ... ]
 			$filtersList = [];
 			$foundInvalid = false;
-			foreach ( $rawFilters as $filter ) {
+			foreach ( explode( '|', $this->mSearchFilter ) as $filter ) {
 				try {
-					$filtersList[] = GlobalNameUtils::splitGlobalName( $filter );
+					$filtersList[] = GlobalNameUtils::splitGlobalName( trim( $filter ) );
 				} catch ( InvalidArgumentException ) {
 					$foundInvalid = true;
 					continue;
