@@ -673,7 +673,7 @@
 	"blockedexternaldomains": "已封鎖的外部網域",
 	"abusefilter-blocked-domains-title": "已封鎖的外部網域",
 	"abusefilter-blocked-domains-intro": "加入符合此清單的外部連結到頁面時會被禁止。這些網域儲存在[[MediaWiki:BlockedExternalDomains.json]]中。嘗試加入遭封鎖的連結會記錄在[[Special:Log/abusefilterblockeddomainhit]]中。",
-	"abusefilter-blocked-domains-allowlist-intro": "連結至某個網域（包括其子網域）或列於[[MediaWiki:BlockedExternalDomainsAllowList.json]]中的完整網址，均不受此清單及全球封鎖網域清單的限制。",
+	"abusefilter-blocked-domains-allowlist-intro": "連結至某個網域（包括其子網域）或列於[[MediaWiki:BlockedExternalDomainsAllowList.json]]中的完整網址，均不受已封鎖網域清單及已封鎖網域全域清單的限制。",
 	"abusefilter-blocked-domains-add-heading": "加入新的封鎖網域",
 	"abusefilter-blocked-domains-add-explanation": "在此您可以將網域加入到封鎖網域清單裡。",
 	"abusefilter-blocked-domains-domain": "要封鎖的網域，例如：wikipedia.org",

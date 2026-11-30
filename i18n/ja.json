@@ -673,7 +673,7 @@
 	"blockedexternaldomains": "不許可外部ドメイン",
 	"abusefilter-blocked-domains-title": "不許可外部ドメイン",
 	"abusefilter-blocked-domains-intro": "このリストに一致する外部リンクは、ページに追加するときにブロックされます。これらのドメインは[[MediaWiki:BlockedExternalDomains.json]]に保存されています。ブロックされたリンクを追加しようとすると、[[Special:Log/abusefilterblockeddomainhit]]に記録されます。",
-	"abusefilter-blocked-domains-allowlist-intro": "[[MediaWiki:BlockedExternalDomainsAllowList.json]]に登録されているドメイン (サブドメインを含む) または完全なURLへのリンクは、この一覧およびグローバル不許可ドメイン一覧の適用対象外となります。",
+	"abusefilter-blocked-domains-allowlist-intro": "個別のドメイン (サブドメインを含む) または書き下した形のURLで [[MediaWiki:BlockedExternalDomainsAllowList.json]] に登録されたものへのリンク自体は、グローバル不許可ドメインならびにブロック済みドメインそれぞれの一覧に載せません。",
 	"abusefilter-blocked-domains-add-heading": "不許可ドメインを追加",
 	"abusefilter-blocked-domains-add-explanation": "このフォームから不許可ドメインの一覧にドメインを追加できます。",
 	"abusefilter-blocked-domains-domain": "不許可とするドメイン (wikipedia.org など)",
