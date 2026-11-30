@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace MediaWiki\Extension\AbuseFilter\Tests\Integration;
 
 use Generator;
+use InvalidArgumentException;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterServices;
 use MediaWiki\Extension\AbuseFilter\CentralDBNotAvailableException;
 use MediaWiki\Extension\AbuseFilter\Filter\AbstractFilter;
@@ -275,6 +276,99 @@ class FilterLookupTest extends MediaWikiIntegrationTestCase {
 	public function testGetFilterGlobalDisabled(): void {
 		$this->expectException( CentralDBNotAvailableException::class );
 		$this->getFilterLookup( false )->getFilter( 4, true );
+	}
+
+	/**
+	 * @dataProvider provideGetFiltersBatch
+	 */
+	public function testGetFiltersBatch( bool $enableCentralDB, array $filterIds, array $expected ): void {
+		$filterLookup = $this->getFilterLookup( $enableCentralDB );
+		$filters = $filterLookup->getFiltersBatch( $filterIds );
+		$classMap = array_map( static fn ( $val ) => get_class( $val ), $filters );
+		$this->assertSame( $expected, $classMap );
+
+		foreach ( $filters as $filterKey => $filter ) {
+			if ( $filter instanceof ExistingFilter ) {
+				$this->assertFiltersSame( self::$filters[$filterKey], $filter );
+			}
+		}
+
+		// A second call should return the same filter instances
+		$cachedFilters = $filterLookup->getFiltersBatch( $filterIds );
+		$this->assertSame( array_keys( $filters ), array_keys( $cachedFilters ) );
+
+		foreach ( $cachedFilters as $filterKey => $filter ) {
+			if ( $filter instanceof ExistingFilter ) {
+				// Same object reference
+				$this->assertSame( $filters[$filterKey], $filter );
+			} else {
+				// Exceptions are not cached
+				$this->assertNotSame( $filters[$filterKey], $filter );
+			}
+		}
+
+		$latest = $filterLookup->getFiltersBatch( $filterIds, IDBAccessObject::READ_LATEST );
+		$this->assertSame( array_keys( $filters ), array_keys( $latest ) );
+
+		foreach ( $latest as $key => $filter ) {
+			if ( !( $filter instanceof ExistingFilter ) ) {
+				continue;
+			}
+			$this->assertNotSame( $cachedFilters[$key], $filter );
+			$this->assertFiltersSame( self::$filters[$key], $filter );
+		}
+	}
+
+	public static function provideGetFiltersBatch(): Generator {
+		$filterIds = [
+			1, '2', 'global-5', [ 3, false ], [ 6, true ], 'global-not-a-number', 999, 'global-999',
+			// Duplicates
+			'1', [ 5, true ],
+		];
+
+		yield 'central DB enabled' => [
+			'enableCentralDB' => true,
+			'filterIds' => $filterIds,
+			'expected' => [
+				1 => ExistingFilter::class,
+				2 => ExistingFilter::class,
+				'global-5' => ExistingFilter::class,
+				3 => ExistingFilter::class,
+				'global-6' => ExistingFilter::class,
+				'global-not-a-number' => InvalidArgumentException::class,
+				999 => FilterNotFoundException::class,
+				'global-999' => FilterNotFoundException::class,
+			],
+		];
+		yield 'central DB disabled' => [
+			'enableCentralDB' => false,
+			'filterIds' => $filterIds,
+			'expected' => [
+				1 => ExistingFilter::class,
+				2 => ExistingFilter::class,
+				'global-5' => CentralDBNotAvailableException::class,
+				3 => ExistingFilter::class,
+				'global-6' => CentralDBNotAvailableException::class,
+				'global-not-a-number' => InvalidArgumentException::class,
+				999 => FilterNotFoundException::class,
+				'global-999' => CentralDBNotAvailableException::class,
+			],
+		];
+
+		// Empty arrays shouldn't be passed to SelectQueryBuilder::where
+		$filterIds = [ 1, 2, 3 ];
+		yield 'local filters only' => [
+			'enableCentralDB' => false,
+			'filterIds' => $filterIds,
+			'expected' => array_fill_keys( $filterIds, ExistingFilter::class ),
+		];
+
+		$filterIds = [ 'global-4', 'global-5', 'global-6' ];
+		yield 'global filters only' => [
+			'enableCentralDB' => true,
+			'filterIds' => $filterIds,
+			'expected' => array_fill_keys( $filterIds, ExistingFilter::class ),
+		];
 	}
 
 	/**

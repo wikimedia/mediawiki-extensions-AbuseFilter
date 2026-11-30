@@ -2,6 +2,7 @@
 
 namespace MediaWiki\Extension\AbuseFilter;
 
+use InvalidArgumentException;
 use MediaWiki\Extension\AbuseFilter\Filter\ClosestFilterVersionNotFoundException;
 use MediaWiki\Extension\AbuseFilter\Filter\ExistingFilter;
 use MediaWiki\Extension\AbuseFilter\Filter\FilterNotFoundException;
@@ -105,6 +106,108 @@ class FilterLookup implements IDBAccessObject {
 		}
 
 		return $this->cache[$cacheKey];
+	}
+
+	/**
+	 * @param array<array{0:int,1:bool}|int|string> $filters A list of filter IDs (e.g.,
+	 *   `[ 1, '2', 'global-3' ]`) or `[ $filterId, $isGlobal ]` tuples
+	 * @param int $flags One of the IDBAccessObject::READ_* constants
+	 * @return array<int|string,ExistingFilter|InvalidArgumentException|CentralDBNotAvailableException|FilterNotFoundException>
+	 *   A mapping from filter IDs (`$ID` or `global-$ID`) to their corresponding result:
+	 *   - `ExistingFilter` if the filter was found
+	 *   - `InvalidArgumentException` if the string filter ID is invalid
+	 *   - `CentralDBNotAvailableException` if the central database is unavailable
+	 *   - `FilterNotFoundException` if the filter ID is valid but no corresponding filter was found
+	 */
+	public function getFiltersBatch( array $filters, int $flags = IDBAccessObject::READ_NORMAL ): array {
+		$processed = [];
+		/**
+		 * Sets of IDs to look up. IDs are stored as keys to remove duplicates.
+		 * @var array<'local'|'global',array<int,true>> $idSets
+		 */
+		$idSets = [ 'local' => [], 'global' => [] ];
+
+		foreach ( $filters as $filter ) {
+			// Convert all input filter IDs to [ $filterId, $global ]
+			if ( is_int( $filter ) ) {
+				$splitId = [ $filter, false ];
+			} elseif ( is_string( $filter ) ) {
+				try {
+					$splitId = GlobalNameUtils::splitGlobalName( $filter );
+				} catch ( InvalidArgumentException $e ) {
+					$processed[$filter] = $e;
+					continue;
+				}
+			} else {
+				if ( !is_int( $filter[0] ?? null ) || !is_bool( $filter[1] ?? null ) ) {
+					// @codeCoverageIgnoreStart
+					$types = array_map( static fn ( $val ) => gettype( $val ), $filter );
+					throw new \TypeError( 'Invalid $filter: [ ' . implode( ', ', $types ) . ' ]' );
+					// @codeCoverageIgnoreEnd
+				}
+				$splitId = $filter;
+			}
+
+			[ $filterId, $global ] = $splitId;
+			$cacheKey = $this->getCacheKey( $filterId, $global );
+
+			// Use cached filters for normal reads
+			if ( $flags === IDBAccessObject::READ_NORMAL && isset( $this->cache[$cacheKey] ) ) {
+				$processed[$cacheKey] = $this->cache[$cacheKey];
+				continue;
+			}
+
+			// Reserve the position in the result, to be filled in below
+			$processed[$cacheKey] = null;
+			$idSets[ $global ? 'global' : 'local' ][$filterId] = true;
+		}
+
+		// Fetch filters from the local or central DB
+		$fname = __METHOD__;
+		foreach ( $idSets as $domain => $idSet ) {
+			if ( $idSet === [] ) {
+				continue;
+			}
+
+			$filterIds = array_keys( $idSet );
+			$global = $domain === 'global';
+			try {
+				$dbr = ( $flags & IDBAccessObject::READ_LATEST )
+					? $this->getPrimaryDatabase( $global )
+					: $this->getReplicaDatabase( $global );
+			} catch ( CentralDBNotAvailableException $e ) {
+				// Set the exception to all global filters that were requested
+				foreach ( $filterIds as $filterId ) {
+					$processed[ $this->getCacheKey( $filterId, $global ) ] = $e;
+				}
+				continue;
+			}
+
+			$rows = $this->getAbuseFilterQueryBuilder( $dbr )
+				->where( [ 'af_id' => $filterIds ] )
+				->recency( $flags )
+				->caller( $fname )
+				->fetchResultSet();
+
+			foreach ( $rows as $row ) {
+				$filterId = (int)$row->af_id;
+				$cacheKey = $this->getCacheKey( $filterId, $global );
+				// TODO: Load actions for all fetched filters in a single query
+				$getActionsCB = function () use ( $dbr, $fname, $filterId ): array {
+					return $this->getActionsFromDB( $dbr, $fname, $filterId );
+				};
+
+				$processed[$cacheKey] = $this->cache[$cacheKey] = $this->filterFromRow( $row, $getActionsCB );
+			}
+
+			// Set exceptions for filters that were not found
+			foreach ( $filterIds as $filterId ) {
+				$key = $this->getCacheKey( $filterId, $global );
+				$processed[$key] ??= new FilterNotFoundException( $filterId, $global );
+			}
+		}
+
+		return $processed;
 	}
 
 	/**

@@ -39,13 +39,13 @@ class GlobalNameUtils {
 	 * @throws InvalidArgumentException
 	 */
 	public static function splitGlobalName( $filter ): array {
-		if ( preg_match( '/^' . self::GLOBAL_FILTER_PREFIX . '\d+$/', $filter ) === 1 ) {
-			$id = intval( substr( $filter, strlen( self::GLOBAL_FILTER_PREFIX ) ) );
-			return [ $id, true ];
-		} elseif ( is_numeric( $filter ) ) {
-			return [ (int)$filter, false ];
-		} else {
+		$pattern = '/^(' . self::GLOBAL_FILTER_PREFIX . ')?0*([1-9]\d*)\z/';
+		if (
+			( !is_string( $filter ) && !is_int( $filter ) ) ||
+			preg_match( $pattern, (string)$filter, $matches ) !== 1
+		) {
 			throw new InvalidArgumentException( "Invalid filter name: $filter" );
 		}
+		return [ (int)$matches[2], $matches[1] !== '' ];
 	}
 }

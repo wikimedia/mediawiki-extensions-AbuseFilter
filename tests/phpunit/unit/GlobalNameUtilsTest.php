@@ -1,27 +1,6 @@
 <?php
 
-/**
- * Generic tests for utility functions in AbuseFilter that do NOT require DB access
- *
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
- * http://www.gnu.org/copyleft/gpl.html
- *
- * @file
- *
- * @license GPL-2.0-or-later
- */
+declare( strict_types=1 );
 
 use MediaWiki\Extension\AbuseFilter\GlobalNameUtils;
 
@@ -36,7 +15,7 @@ class GlobalNameUtilsTest extends MediaWikiUnitTestCase {
 	/**
 	 * @dataProvider provideBuildGlobalName
 	 */
-	public function testBuildGlobalName( int $id, bool $global, string $expected ) {
+	public function testBuildGlobalName( int $id, bool $global, string $expected ): void {
 		$name = GlobalNameUtils::buildGlobalName( $id, $global );
 		$filterDef = GlobalNameUtils::splitGlobalName( $name );
 		$this->assertSame( $expected, $name );
@@ -56,7 +35,7 @@ class GlobalNameUtilsTest extends MediaWikiUnitTestCase {
 	 *   If null it means that we're expecting an exception.
 	 * @dataProvider provideGlobalNames
 	 */
-	public function testSplitGlobalName( $name, $expected ) {
+	public function testSplitGlobalName( $name, ?array $expected ): void {
 		if ( $expected !== null ) {
 			$actual = GlobalNameUtils::splitGlobalName( $name );
 			$this->assertSame( $expected, $actual );
@@ -66,18 +45,32 @@ class GlobalNameUtilsTest extends MediaWikiUnitTestCase {
 		}
 	}
 
-	public static function provideGlobalNames() {
+	public static function provideGlobalNames(): array {
 		return [
 			[ '15', [ 15, false ] ],
 			[ 15, [ 15, false ] ],
+			[ '007', [ 7, false ] ],
 			[ 'global-1', [ 1, true ] ],
+			[ 'global-007', [ 7, true ] ],
 			[ 'new', null ],
+			[ true, null ],
 			[ false, null ],
+			[ "1\n", null ],
+			[ "global-1\n", null ],
 			[ 'global-15-global', null ],
-			[ 0, [ 0, false ] ],
+			[ 0, null ],
+			[ '0', null ],
+			[ '00', null ],
+			[ 'global-0', null ],
+			[ 'global-00', null ],
+			[ -1, null ],
+			[ '-1', null ],
+			[ 'global--1', null ],
+			[ 1.1, null ],
+			[ '1.1', null ],
+			[ 'global-1.1', null ],
 			[ 'global-', null ],
 			[ 'global-lol', null ],
-			[ 'global-17.2', null ],
 			[ '17,2', null ],
 		];
 	}
