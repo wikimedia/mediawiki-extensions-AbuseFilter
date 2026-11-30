@@ -155,7 +155,9 @@ class FilterLookup implements IDBAccessObject {
 	 */
 	private function getAllActiveFiltersInGroupFromDB( string $group, bool $global, int $flags ): array {
 		if ( $this->localFiltersHiddenForTest && !$global ) {
+			// @codeCoverageIgnoreStart
 			return [];
+			// @codeCoverageIgnoreEnd
 		}
 		$dbr = ( $flags & IDBAccessObject::READ_LATEST )
 			? $this->getPrimaryDatabase( $global )
@@ -332,7 +334,9 @@ class FilterLookup implements IDBAccessObject {
 				->where( [ 'afh_filter' => $filterID ] )
 				->caller( __METHOD__ )
 				->fetchField();
-			if ( $historyID === false ) {
+			// MIN() returns null when no matching rows are found.
+			// false is also possible according to ::fetchField()'s return type.
+			if ( $historyID === false || $historyID === null ) {
 				throw new FilterNotFoundException( $filterID, false );
 			}
 			$this->firstVersionCache[$filterID] = (int)$historyID;
@@ -404,7 +408,7 @@ class FilterLookup implements IDBAccessObject {
 	 * @return HistoryFilter
 	 */
 	public function filterFromHistoryRow( stdClass $row ): HistoryFilter {
-		$actionsRaw = unserialize( $row->afh_actions, [ 'allowed_classes' => false ] );
+		$actionsRaw = unserialize( $row->afh_actions ?? '', [ 'allowed_classes' => false ] );
 		$actions = is_array( $actionsRaw ) ? $actionsRaw : [];
 		$flags = $row->afh_flags ? explode( ',', $row->afh_flags ) : [];
 
@@ -473,7 +477,7 @@ class FilterLookup implements IDBAccessObject {
 	/**
 	 * Gets a {@link SelectQueryBuilder} instance which can be used to fetch rows
 	 * from the abuse_filter table and where these rows can be constructed into
-	 * {@link ExistingFilter} instances by {@link self::newFromRow}.
+	 * {@link ExistingFilter} instances by {@link self::filterFromRow}.
 	 *
 	 * Where possible, it is preferable to use {@link self::getFilter}.
 	 *
@@ -506,8 +510,8 @@ class FilterLookup implements IDBAccessObject {
 
 	/**
 	 * Gets a {@link SelectQueryBuilder} instance which can be used to fetch rows
-	 * from the abuse_filter table and where these rows can be constructed into
-	 * {@link HistoryFilter} instances by {@link self::newFromHistoryRow}.
+	 * from the abuse_filter_history table and where these rows can be constructed into
+	 * {@link HistoryFilter} instances by {@link self::filterFromHistoryRow}.
 	 *
 	 * Where possible, it is preferable to use {@link self::getFilterVersion}.
 	 *
