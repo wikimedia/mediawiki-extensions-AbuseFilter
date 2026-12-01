@@ -554,6 +554,8 @@
 	"abusefilter-exception-variablevariable": "set und set_var erwarten, dass das erste Argument ein Zeichenkettenliteral ist, gefunden bei Zeichen $1.",
 	"abusefilter-exception-unknownfunction": "$2 ist keine gültige Funktion bei Zeichen $1.",
 	"abusefilter-exception-unusedvars": "Die folgenden Variablen sind unbenutzt: $2.",
+	"abusefilter-error-cannot-view-suppressed": "Du bist nicht berechtigt, unterdrückte Filter zu sehen.",
+	"abusefilter-error-cannot-edit-suppressed": "Du bist nicht berechtigt, unterdrückte Filter zu bearbeiten.",
 	"abusefilter-parser-warning-match-empty-regex": "Dieser reguläre Ausdruck passt auf die leere Zeichenkette, bei Zeichen $1",
 	"abusefilter-action-tag": "Markierung",
 	"abusefilter-action-throttle": "Drosseln",

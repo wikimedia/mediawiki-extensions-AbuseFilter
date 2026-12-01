@@ -530,6 +530,8 @@
 	"abusefilter-exception-variablevariable": "set və set_var birinci arqumentin $1 simvolunda tapılan sətir hərfi olmasını gözləyir.",
 	"abusefilter-exception-unknownfunction": "$2 $1 simvolunda etibarlı funksiya deyil.",
 	"abusefilter-exception-unusedvars": "Aşağıdakı dəyişənlər istifadə olunmur: $2 .",
+	"abusefilter-error-cannot-view-suppressed": "Gizlədilmiş filtrlərə baxmaq icazəniz yoxdur.",
+	"abusefilter-error-cannot-edit-suppressed": "Gizlədilmiş filtrləri redaktə etmək icazəniz yoxdur.",
 	"abusefilter-parser-warning-match-empty-regex": "Bu requlyar ifadə $1 simvolunda boş sətirlə uyğun gəlir",
 	"abusefilter-action-tag": "Etiket",
 	"abusefilter-action-throttle": "Məhdudlaşdır",

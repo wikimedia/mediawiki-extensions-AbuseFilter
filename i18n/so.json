@@ -517,6 +517,8 @@
 	"abusefilter-exception-variablevariable": "set iyo set_var waxay filayaan in dooda koowaad ay noqoto xaraf go'an, laguna helay xarafka $1.",
 	"abusefilter-exception-unknownfunction": "$2 ma aha shaqo sax ah ee xarafka $1.",
 	"abusefilter-exception-unusedvars": "Doorsoomayaasha soo socda lama isticmaalin: $2.",
+	"abusefilter-error-cannot-view-suppressed": "Ma lihid oggolaansho aad ku aragto shaandhooyinka la qariyay.",
+	"abusefilter-error-cannot-edit-suppressed": "Ma lihid oggolaansho aad wax uga beddesho shaandhooyinka la qariyay.",
 	"abusefilter-parser-warning-match-empty-regex": "Muujinta joogtada ah ee la bixiyay waxay la mid tahay xarriiq madhan, oo ku taal xarafka $1",
 	"abusefilter-action-tag": "Calaamad",
 	"abusefilter-action-throttle": "Xakameyn",

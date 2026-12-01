@@ -550,6 +550,8 @@
 	"abusefilter-exception-variablevariable": "set oraz set_var oczekują, by pierwszy argument był literałem znakowym (pozycja $1).",
 	"abusefilter-exception-unknownfunction": "$2 nie jest poprawną funkcją (na pozycji $1).",
 	"abusefilter-exception-unusedvars": "Następujące zmienne nie są używane: $2.",
+	"abusefilter-error-cannot-view-suppressed": "Nie masz uprawnień do podglądu utajnionych filtrów.",
+	"abusefilter-error-cannot-edit-suppressed": "Nie masz uprawnień do edytowania utajnionych filtrów.",
 	"abusefilter-parser-warning-match-empty-regex": "Wyrażenie regularne dopasowuje pusty ciąg znaków w linii $1",
 	"abusefilter-action-tag": "Znacznik",
 	"abusefilter-action-throttle": "Ogranicz",
