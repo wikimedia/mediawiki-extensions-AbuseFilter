@@ -127,7 +127,7 @@ class AbuseFilterViewTestBatchTest extends SpecialPageTestBase {
 		?string $additionalPerm,
 		bool $shouldPreload,
 	): void {
-		$perms = [ 'abusefilter-modify' ];
+		$perms = [ 'abusefilter-view', 'abusefilter-modify' ];
 		if ( $additionalPerm !== null ) {
 			$perms[] = $additionalPerm;
 		}

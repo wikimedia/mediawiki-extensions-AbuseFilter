@@ -11,6 +11,7 @@ use MediaWiki\Extension\AbuseFilter\EditBox\EditBoxField;
 use MediaWiki\Extension\AbuseFilter\Filter\FilterNotFoundException;
 use MediaWiki\Extension\AbuseFilter\FilterLookup;
 use MediaWiki\Extension\AbuseFilter\Parser\RuleCheckerFactory;
+use MediaWiki\Extension\AbuseFilter\Permissions\FilterAccessManager;
 use MediaWiki\Extension\AbuseFilter\VariableGenerator\VariableGeneratorFactory;
 use MediaWiki\Extension\AbuseFilter\Variables\LazyLoadedVariable;
 use MediaWiki\Html\Html;
@@ -40,6 +41,7 @@ class AbuseFilterViewTestBatch extends AbuseFilterView {
 		private readonly LBFactory $lbFactory,
 		AbuseFilterPermissionManager $afPermManager,
 		private readonly EditBoxBuilderFactory $boxBuilderFactory,
+		private readonly FilterAccessManager $filterAccessManager,
 		private readonly FilterLookup $filterLookup,
 		private readonly RuleCheckerFactory $ruleCheckerFactory,
 		private readonly VariableGeneratorFactory $varGeneratorFactory,
@@ -326,24 +328,11 @@ class AbuseFilterViewTestBatch extends AbuseFilterView {
 			return '';
 		}
 
-		// Do not load the test pattern if the user doesn't have the required
-		// permissions to view it. Private filters don't need a guard here since
-		// users who cannot view private filters cannot use the test tools
 		$authority = $this->getAuthority();
 		$out = $this->getOutput();
 
 		// Do not expose the test pattern if the user cannot view the loaded filter
-		if (
-			$filter !== null && (
-				(
-					$filter->isSuppressed() &&
-					!$this->afPermManager->canViewSuppressed( $authority )
-				) || (
-					$filter->isProtected() &&
-					!$this->afPermManager->canViewProtectedVariablesInFilter( $authority, $filter )->isGood()
-				)
-			)
-		) {
+		if ( $filter !== null && !$this->filterAccessManager->canView( $authority, $filter ) ) {
 			$out->addModuleStyles( 'mediawiki.codex.messagebox.styles' );
 			$out->addHtml( Html::errorBox(
 				$this->msg( 'abusefilter-test-loadfilter-restricted' )->numParams( $filter->getID() )->parse()

@@ -85,6 +85,7 @@ class SpecialAbuseFilter extends AbuseFilterSpecialPage {
 			'DBLoadBalancerFactory',
 			ServiceNames::PermManager,
 			ServiceNames::EditBoxBuilderFactory,
+			ServiceNames::FilterAccessManager,
 			ServiceNames::FilterLookup,
 			ServiceNames::RuleCheckerFactory,
 			ServiceNames::VariableGeneratorFactory,
