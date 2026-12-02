@@ -509,6 +509,8 @@
 	"abusefilter-exception-variablevariable": "set in set_var pričakujeta, da bo prvi argument nizni literal, ki je pri znaku $1.",
 	"abusefilter-exception-unknownfunction": "$2 ni veljavna funkcija pri znaku $1.",
 	"abusefilter-exception-unusedvars": "Naslednje spremenljivke so neuporabljene: $2.",
+	"abusefilter-error-cannot-view-suppressed": "Nimate dovoljenja za ogled suprimiranih filtrov.",
+	"abusefilter-error-cannot-edit-suppressed": "Nimate dovoljenja za urejanje suprimiranih filtrov.",
 	"abusefilter-parser-warning-match-empty-regex": "Ta regularni izraz se ujema s praznim nizom pri znaku $1",
 	"abusefilter-action-tag": "označitev",
 	"abusefilter-action-throttle": "Upočasni",
