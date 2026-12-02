@@ -115,8 +115,12 @@ class AbuseLogger {
 		$centralLogRows = [];
 		$loggedLocalFilters = [];
 		$loggedGlobalFilters = [];
+		$hasWarn = false;
 
 		foreach ( $actionsTaken as $filter => $actions ) {
+			if ( in_array( 'warn', $actions, true ) ) {
+				$hasWarn = true;
+			}
 			[ $filterID, $global ] = GlobalNameUtils::splitGlobalName( $filter );
 			$thisLog = $logTemplate;
 			$thisLog['afl_filter_id'] = $filterID;
@@ -155,10 +159,11 @@ class AbuseLogger {
 			$globalLogIDs = $this->insertCentralLogEntries( $centralLogRows, $fdb );
 		}
 
-		$this->editRevUpdater->setLogIdsForTarget(
-			$this->title,
-			[ 'local' => $localLogIDs, 'global' => $globalLogIDs ]
-		);
+		$logIds = [ 'local' => $localLogIDs, 'global' => $globalLogIDs ];
+		$this->editRevUpdater->setLogIdsForTarget( $this->title, $logIds );
+		if ( $this->action === 'edit' && $hasWarn ) {
+			$this->editRevUpdater->addPendingWarnLogIds( $this->title, $logIds );
+		}
 
 		return [ 'local' => $loggedLocalFilters, 'global' => $loggedGlobalFilters ];
 	}
