@@ -122,7 +122,8 @@ class QueryAbuseLog extends ApiQueryBase {
 		$isCentral = $this->getConfig()->get( 'AbuseFilterIsCentral' );
 		$fld_wiki = $isCentral && isset( $prop['wiki'] );
 
-		if ( $fld_details ) {
+		if ( $fld_details || $params['filter'] ) {
+			// TODO: Tell which parameter requires the permission
 			$this->checkUserRightsAny( 'abusefilter-log-detail' );
 		}
 
