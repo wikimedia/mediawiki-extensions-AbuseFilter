@@ -265,8 +265,6 @@
 	"abusefilter-block-anon": "Blokeeri anonüümsed kasutajad",
 	"abusefilter-block-user": "blokeeri registreeritud kasutajad",
 	"abusefilter-block-talk": "aruteluleht on blokeeritud",
-	"abusefilter-edit-denied": "Sa ei saa selle filtri üksikasju vaadata, sest need pole avalikud.",
-	"abusefilter-edit-denied-protected-vars": "Sul pole lubatud vaadata selle filtri üksikasju, sest see kasutab kaitstud muutujaid ja see on avalikkuse eest peidetud. $1",
 	"abusefilter-edit-main": "Filtri näitajad",
 	"abusefilter-edit-done-subtitle": "Filter muudetud",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Muudatused]], mille tegid [[Special:AbuseFilter/$1|filtrile $3]], on edukalt salvestatud.",

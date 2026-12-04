@@ -155,7 +155,6 @@
 	"abusefilter-edit-warn-preview": "Veurvertuun geselkteerd brich",
 	"abusefilter-edit-warn-edit": "Maak/bewirk geselekteerd berich",
 	"abusefilter-edit-tag-tag": "Te zètte teg (eine perlien):",
-	"abusefilter-edit-denied": "De moogs de details dezer filter neet bekieke, omdet die neet zichber vrielik zeen.",
 	"abusefilter-edit-main": "Filterparamaeter",
 	"abusefilter-edit-done-subtitle": "Filter bewirk",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|De wieziginge]] aan de [[Special:AbuseFilter/$1|filter $3]] zeen opgeslage.",

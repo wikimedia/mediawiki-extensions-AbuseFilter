@@ -156,7 +156,6 @@
 	"abusefilter-edit-warn-preview": "Зобразити нагляд выбраного повідомлїня",
 	"abusefilter-edit-warn-edit": "Створити/едітовати выбране повідомлїня",
 	"abusefilter-edit-tag-tag": "Придати значкы (єдна на рядок):",
-	"abusefilter-edit-denied": "У того філтру сі не можете посмотрити детайлы, бо были схованы перед публічном приступом.",
 	"abusefilter-edit-main": "Параметры філтра",
 	"abusefilter-edit-done-subtitle": "Філтер зміненый",
 	"abusefilter-edit-done": "Успішно сьте {{GENDER:|уложыв|уложыла|уложыли}} зміны [[Special:AbuseFilter/$1|філтру $3]].",

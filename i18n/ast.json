@@ -243,7 +243,6 @@
 	"abusefilter-block-anon": "Bloquiar a los usuarios anónimos",
 	"abusefilter-block-user": "bloquiar a los usuarios rexistraos",
 	"abusefilter-block-talk": "páxina d'alderique bloquiada",
-	"abusefilter-edit-denied": "Nun puedes ver los detalles d'esti filtru, porque tien torgada la vista pública.",
 	"abusefilter-edit-main": "Parámetros del filtru",
 	"abusefilter-edit-done-subtitle": "Filtru editáu",
 	"abusefilter-edit-done": "Guardáronse [[Special:AbuseFilter/history/$1/diff/prev/$2|los tos cambios]] nel [[Special:AbuseFilter/$1|filtru $3]].",

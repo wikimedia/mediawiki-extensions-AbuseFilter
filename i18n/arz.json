@@ -134,7 +134,6 @@
 	"abusefilter-edit-warn-preview": "أظهر العرض المسبق للرساله المختارة",
 	"abusefilter-edit-warn-edit": "اعمل/عدل الرساله المختاره",
 	"abusefilter-edit-tag-tag": "[[Special:Tags|وسوم]] علشان التطبيق:",
-	"abusefilter-edit-denied": "أنت لا يمكنك رؤيه تفاصيل هذا المرشح، لأنه مخفى من العرض العلني",
 	"abusefilter-edit-main": "محددات المرشح",
 	"abusefilter-edit-done-subtitle": "تم تعديل المرشح",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|تغييراتك]] إلى [[Special:AbuseFilter/$1|المرشح $3]] اتعملها سييف.",

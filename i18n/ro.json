@@ -270,7 +270,6 @@
 	"abusefilter-block-anon": "Blochează doar utilizatorii anonimi",
 	"abusefilter-block-user": "blochează utilizatorii înregistrați",
 	"abusefilter-block-talk": "pagina de discuție blocată",
-	"abusefilter-edit-denied": "Este posibil să nu puteți vedea detaliile acestui filtru, deoarece a fost ascuns publicului.",
 	"abusefilter-edit-main": "Parametrii filtrului",
 	"abusefilter-edit-done-subtitle": "Filtru modificat",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Modificările dumneavoastră]] asupra [[Special:AbuseFilter/$1|filtrului $3]] au fost salvate.",

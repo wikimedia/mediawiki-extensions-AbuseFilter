@@ -257,7 +257,6 @@
 	"abusefilter-block-anon": "Užblokuoti anoniminiai naudotojai",
 	"abusefilter-block-user": "užblokuoti prisiregistravę naudotojai",
 	"abusefilter-block-talk": "aptarimo puslapis užblokuotas",
-	"abusefilter-edit-denied": "Jūs negalite peržiūrėti šio filtro detalių, nes jis yra paslėptas nuo viešojo matymo.",
 	"abusefilter-edit-main": "Filtro parametrai",
 	"abusefilter-edit-done-subtitle": "Filtras pakeistas",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Jūsų pakeitimai]] [[Special:AbuseFilter/$1|filtrui $3]] buvo išsaugoti.",

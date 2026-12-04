@@ -266,7 +266,6 @@
 	"abusefilter-block-anon": "Karberanê anonima bloqe bıkerê",
 	"abusefilter-block-user": "karberanê qeydbiyayeyan kılit ke",
 	"abusefilter-block-talk": "Pela mesaci bloqeyına",
-	"abusefilter-edit-denied": "Ti nieşkeno detayanê ena filitre bivîne, çunkî ena filitre kamu ra nimniyayo.",
 	"abusefilter-edit-main": "Parametrey parzûni",
 	"abusefilter-edit-done-subtitle": "Vurnayîşî filitre bike",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Vırnayışê şıma]] [[Special:AbuseFilter/$1|filtra $3]] rê ameyo seveknayış.",

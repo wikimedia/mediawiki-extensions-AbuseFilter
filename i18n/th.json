@@ -279,7 +279,6 @@
 	"abusefilter-block-anon": "บล็อกผู้ใช้นิรนาม",
 	"abusefilter-block-user": "บล็อกผู้ใช้ที่ลงทะเบียน",
 	"abusefilter-block-talk": "หน้าพูดคุยถูกบล็อก",
-	"abusefilter-edit-denied": "คุณไม่สามารถดูรายละเอียดของตัวกรองนี้ได้เนื่องจากถูกซ่อนจากการเข้าชมสาธารณะ",
 	"abusefilter-edit-main": "พารามิเตอร์ตัวกรอง",
 	"abusefilter-edit-done-subtitle": "แก้ไขตัวกรองแล้ว",
 	"abusefilter-edit-done": "บันทึก[[Special:AbuseFilter/history/$1/diff/prev/$2|การเปลี่ยนแปลงของคุณ]]ใน[[Special:AbuseFilter/$1|ตัวกรอง $3]] แล้ว",

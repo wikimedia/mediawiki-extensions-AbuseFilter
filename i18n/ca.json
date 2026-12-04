@@ -251,7 +251,6 @@
 	"abusefilter-block-anon": "Bloca els usuaris anònims",
 	"abusefilter-block-user": "blocar usuaris registrats",
 	"abusefilter-block-talk": "pàgina de discussió blocada",
-	"abusefilter-edit-denied": "No podeu veure els detalls d’aquest filtre ja que n’està restringit l’accés públic.",
 	"abusefilter-edit-main": "Paràmetres de filtre",
 	"abusefilter-edit-done-subtitle": "Filtre editat",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Els vostres canvis]] al [[Special:AbuseFilter/$1|filtre $3]] s'han desat correctament.",

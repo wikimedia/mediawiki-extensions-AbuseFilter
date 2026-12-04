@@ -253,7 +253,6 @@
 	"abusefilter-block-anon": "Blokovať anonymných používateľov",
 	"abusefilter-block-user": "blokovať registrovaných používateľov",
 	"abusefilter-block-talk": "diskusná stránka zablokovaná",
-	"abusefilter-edit-denied": "Nemôžete zobraziť podrobnosti toho filtra, pretože jeho verejné zobrazovanie je vypnuté",
 	"abusefilter-edit-main": "Parametre filtra",
 	"abusefilter-edit-done-subtitle": "Filter bol upravený",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Vaše úpravy]] [[Special:AbuseFilter/$1|filtra $3]] boli uložené.",

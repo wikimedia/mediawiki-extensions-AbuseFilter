@@ -172,7 +172,6 @@
 	"abusefilter-block-anon": "Аноним қатысушыларды бұғаттау",
 	"abusefilter-block-user": "тіркелген қатысушыларды бұғаттау",
 	"abusefilter-block-talk": "талқылау беті бұғатта",
-	"abusefilter-edit-denied": "Бұл сүзгіш барлық қатысушыларға көрінуі жасырылғандықтан егжей-тегжейін көре алмайсыз.",
 	"abusefilter-edit-main": "Сүзгіш параметрлері",
 	"abusefilter-edit-done-subtitle": "Сүзгіш өңделді",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/$1|$3 сүзгішіндегі]] [[Special:AbuseFilter/history/$1/diff/prev/$2|өзгертулеріңіз]] сақталды.",

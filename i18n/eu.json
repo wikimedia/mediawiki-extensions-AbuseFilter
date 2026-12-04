@@ -240,7 +240,6 @@
 	"abusefilter-block-anon": "Erabiltzaile anonimoak blokeatu",
 	"abusefilter-block-user": "Erregistratutako erabiltzaileak blokeatu",
 	"abusefilter-block-talk": "Elkarrizketa orrialdea blokeatu",
-	"abusefilter-edit-denied": "Agian ezin dituzu iragazki honetako xehetasunak ikusi ikuspegi publikotik ezkutatuta daudelako",
 	"abusefilter-edit-main": "Iragazkiaren parametroak",
 	"abusefilter-edit-done-subtitle": "Iragazia aldatua",
 	"abusefilter-edit-badsyntax": "Sintaxi errore bat dago zuk zehaztutako iragazkian.\nAnalizatzailearen irteera hau izan da: <pre>$1</pre>",

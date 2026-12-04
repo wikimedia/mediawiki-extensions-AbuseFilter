@@ -161,7 +161,6 @@
 	"abusefilter-edit-warn-preview": "Һайланған хәбәрҙе ҡарап сығыуҙы күрһәтергә/йәшерергә",
 	"abusefilter-edit-warn-edit": "Һайланған хәбәрҙе булдырырға/үҙгәртергә",
 	"abusefilter-edit-tag-tag": "Ҡулланылған [[Special:Tags|билдәләр]]:",
-	"abusefilter-edit-denied": "Был фильтр тураһында ентекле мәғлүмәт ҡарай алмайһығыҙ, сөнки ул дөйөм ҡарауҙан йәшерелгән.",
 	"abusefilter-edit-main": "Фильтр параметрҙары",
 	"abusefilter-edit-done-subtitle": "Фильтр үҙгәртелде",
 	"abusefilter-edit-done": "Һеҙ [[Special:AbuseFilter/$1|$3 фильтрында]] [[Special:AbuseFilter/history/$1/diff/prev/$2|үҙгәртеүҙәрҙе]] уңышлы һаҡланығыҙ.",

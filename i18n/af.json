@@ -171,7 +171,6 @@
 	"abusefilter-block-anon": "Blokkeer anonieme gebruikers",
 	"abusefilter-block-user": "blokkeer geregistreerde gebruikers",
 	"abusefilter-block-talk": "besprekingsbladsy geblokkeer",
-	"abusefilter-edit-denied": "Jy kan nie view details van hierdie filter nie, want dit is weggesteek uit die openbare oog.",
 	"abusefilter-edit-main": "Filter-parameters",
 	"abusefilter-edit-done-subtitle": "Filter gewysig",
 	"abusefilter-edit-missingfields": "Die volgende velde is verpligtend en moet ingevul word: $1",

@@ -250,7 +250,6 @@
 	"abusefilter-edit-block-anon-durations": "Διάρκεια αποκλεισμού για μη εγγεγραμμένους χρήστες:",
 	"abusefilter-block-anon": "Φραγή ανώνυμων χρηστών",
 	"abusefilter-block-user": "φραγή εγγεγραμμένων χρηστών",
-	"abusefilter-edit-denied": "Δεν μπορείτε να δείτε τις λεπτομέρειες αυτού του φίλτρου, γιατί αυτές έχουν αποκρυφθεί από τη δημόσια θέα.",
 	"abusefilter-edit-main": "Παράμετροι φίλτρου",
 	"abusefilter-edit-done-subtitle": "Επεξεργασμένο φίλτρο",
 	"abusefilter-edit-done": "Οι [[Special:AbuseFilter/history/$1/diff/prev/$2|αλλαγές]] σας στο [[Special:AbuseFilter/$1|φίλτρο $3]] έχουν αποθηκευτεί επιτυχώς.",

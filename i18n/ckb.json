@@ -166,7 +166,6 @@
 	"abusefilter-edit-tag-tag": "[[Special:Tags|تاگەکان]] بۆ چەسپاندن (ھەر کامیان لە دێڕێکدا):",
 	"abusefilter-edit-tag-hidden-placeholder": "تاگەکان زیاد بکە (بە کۆما «,» جیایان بکەوە)",
 	"abusefilter-block-user": "بەکارھێنەرە تۆمارکراوەکان بەربەست بکە",
-	"abusefilter-edit-denied": "ناتوانی وردەکارییەکانی ئەم پاڵوێنەیە ببینی، چونکوو لەبەر چاوی گشتی شاردراوەتەوە.",
 	"abusefilter-edit-main": "پارامەترەکانی پاڵوێنە",
 	"abusefilter-edit-done-subtitle": "پاڵوێنە دەستکاری کرا",
 	"abusefilter-edit-done": "سەرکەوتووانە [[Special:AbuseFilter/history/$1/diff/prev/$2|گۆڕانکارییەکانت]] لە [[Special:AbuseFilter/$1|پاڵوێنەی $3]]دا پاشەکەوت کرا.",

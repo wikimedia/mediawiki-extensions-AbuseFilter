@@ -298,8 +298,6 @@
 	"abusefilter-block-anon": "Bloquear utilizadores anónimos",
 	"abusefilter-block-user": "bloquear utilizadores registados",
 	"abusefilter-block-talk": "página de discussão bloqueada",
-	"abusefilter-edit-denied": "Não pode ver detalhes deste filtro, porque ele está ocultado de vista pública.",
-	"abusefilter-edit-denied-protected-vars": "Não pode ver detalhes deste filtro porque o mesmo usa variáveis protegidas e está ocultado do público.",
 	"abusefilter-edit-main": "Parâmetros do filtro",
 	"abusefilter-edit-done-subtitle": "Filtro editado",
 	"abusefilter-edit-done": "As [[Special:AbuseFilter/history/$1/diff/prev/$2|suas alterações]] do [[Special:AbuseFilter/$1|filtro $3]] foram gravadas.",

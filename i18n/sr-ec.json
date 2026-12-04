@@ -274,7 +274,6 @@
 	"abusefilter-block-anon": "блокирај анонимне кориснике",
 	"abusefilter-block-user": "блокирај регистроване кориснике",
 	"abusefilter-block-talk": "блокирана страница за разговор",
-	"abusefilter-edit-denied": "Не можете видети детаље овог филтера јер је сакривен из јавног приказа.",
 	"abusefilter-edit-main": "Параметри филтера",
 	"abusefilter-edit-done-subtitle": "Филтер је уређен",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Ваше измене]] [[Special:AbuseFilter/$1|филтера $3]] су сачуване.",

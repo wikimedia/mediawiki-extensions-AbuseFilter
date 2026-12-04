@@ -286,7 +286,6 @@
 	"abusefilter-block-anon": "Blokovat neregistrované uživatele",
 	"abusefilter-block-user": "Blokovat registrované uživatele",
 	"abusefilter-block-talk": "diskusní stránka blokována",
-	"abusefilter-edit-denied": "Nemůžete se podívat na detaily tohoto filtru, protože není veřejný",
 	"abusefilter-edit-main": "Parametry filtru",
 	"abusefilter-edit-done-subtitle": "Filtr upraven",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Vaše úpravy]] [[Special:AbuseFilter/$1|filtru $3]] byly uloženy.",

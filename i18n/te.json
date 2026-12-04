@@ -241,7 +241,6 @@
 	"abusefilter-block-anon": "అజ్ఞాత వాడుకరులను నిరోధించు",
 	"abusefilter-block-user": "నమోదైన వాడుకరులను నిరోధించు",
 	"abusefilter-block-talk": "చర్చా పేజీ నిరోధించబడినవారు",
-	"abusefilter-edit-denied": "ఈ వడపోత వివరాలను మీరు చూడలేరు. ఎందుకంటే దీన్ని బహిరంగ వీక్షణం నుండి దాచేసారు.",
 	"abusefilter-edit-main": "వడపోత పరామితులు",
 	"abusefilter-edit-done-subtitle": "వడపోతని మార్చారు",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/$1|వడపోత $3]] లో [[Special:AbuseFilter/history/$1/diff/prev/$2|మీరు చేసిన మార్పులను]] భద్రపరచాం.",

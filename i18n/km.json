@@ -107,7 +107,6 @@
 	"abusefilter-edit-warn-actions": "សកម្មភាព៖",
 	"abusefilter-edit-warn-preview": "មើល​ជាមុន​សារ​ដែល​បាន​ជ្រើសរើស​",
 	"abusefilter-edit-warn-edit": "បង្កើត​/កែ​សម្រួល​សារ​ដែល​បាន​ជ្រើស​យក​",
-	"abusefilter-edit-denied": "អ្នកមិនអាចមើលព័ត៌មានលម្អិតអំពីតម្រងនេះទេ ព្រោះវាត្រូវបានលាក់មិនឱ្យមើលជាសាធារណៈ។",
 	"abusefilter-edit-main": "ប៉ារ៉ាម៉ែត្រតម្រង",
 	"abusefilter-edit-done-subtitle": "តម្រងត្រូវបានកែសម្រួល",
 	"abusefilter-edit-done": "[Special:AbuseFilter/history/$1/diff/prev/$2|ការកែប្រែរបស់អ្នក]] លើ[[Special:AbuseFilter/$1|តម្រង $3]] ត្រូវបានរក្សាទុក។",

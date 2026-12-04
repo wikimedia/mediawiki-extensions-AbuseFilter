@@ -245,7 +245,6 @@
 	"abusefilter-block-anon": "Anonym Benotzer spären",
 	"abusefilter-block-user": "registréiert Benotzer spären",
 	"abusefilter-block-talk": "Diskussiounssäit gespaart",
-	"abusefilter-edit-denied": "Dir kënnt Detailer vun dësem Filter net gesinn, well se virum Public verstoppt sinn.",
 	"abusefilter-edit-denied-suppressed": "Dir kënnt d'Detailer vun dësem Filter net gesinn, well en ënnerdréckt ass.",
 	"abusefilter-edit-main": "Parametere vum Filter",
 	"abusefilter-edit-done-subtitle": "Filter geännert",

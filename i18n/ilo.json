@@ -173,7 +173,6 @@
 	"abusefilter-edit-disallow-preview": "Ipakita/Ilemmeng ti panagipadas iti napili a mensahe",
 	"abusefilter-edit-disallow-edit": "Agpartuat/Agurnos iti napili a mensahe",
 	"abusefilter-edit-tag-tag": "[[Special:Tags|Dagiti etiketa]] nga ipakat:",
-	"abusefilter-edit-denied": "Saanmo a mabalin a kitaen dagiti salaysay iti daytoy a sagat, gapu ta nailemmeng manipud ti publiko a panagkita.",
 	"abusefilter-edit-main": "Dagiti parametro ti sagat",
 	"abusefilter-edit-done-subtitle": "Naurnos ti sagat",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Dagiti binalbaliwam]] iti [[Special:AbuseFilter/$1|sagat $3]] ket naidulinen.",

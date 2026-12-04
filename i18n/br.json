@@ -212,7 +212,6 @@
 	"abusefilter-block-anon": "Stankañ an implijerien dizanv",
 	"abusefilter-block-user": "stankañ an implijerien enrollet",
 	"abusefilter-block-talk": "pajenn gaozeal stanket",
-	"abusefilter-edit-denied": "Ne c'helloc'h ket gwelet munudoù ar sil-mañ dre ma 'z eo kuzhet d'ar selloù publik.",
 	"abusefilter-edit-main": "Arventennoù ar sil",
 	"abusefilter-edit-done-subtitle": "Sil aozet",
 	"abusefilter-edit-done": "Enrollet-mat eo bet [[Special:AbuseFilter/history/$1/diff/prev/$2|ho kemmoù]] d'ar [[Special:AbuseFilter/$1|sil $3]].",

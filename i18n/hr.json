@@ -260,7 +260,6 @@
 	"abusefilter-block-anon": "Blokiraj anonimne suradnike",
 	"abusefilter-block-user": "Blokiraj prijavljene suradnike",
 	"abusefilter-block-talk": "bez uređivanja vlastite stranice za razgovor",
-	"abusefilter-edit-denied": "Možda nećete vidjeti detalje ovoga filtra, zato što je skriven od javnog prikaza.",
 	"abusefilter-edit-main": "Parametri filtra",
 	"abusefilter-edit-done-subtitle": "Filtar je uređen",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Vaše su izmjene]] [[Special:AbuseFilter/$1|filtra $3]] spremljene.",

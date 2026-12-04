@@ -148,7 +148,6 @@
 	"abusefilter-edit-warn-preview": "Prèvisualisar lo mèssâjo chouèsi",
 	"abusefilter-edit-warn-edit": "Fâre / changiér lo mèssâjo chouèsi",
 	"abusefilter-edit-tag-tag": "Balises a aplicar (yona per legne) :",
-	"abusefilter-edit-denied": "Vos pouede pas vêre los dètalys de cél filtro perce qu’il est cachiê a la vua du publico.",
 	"abusefilter-edit-main": "Paramètres du filtro",
 	"abusefilter-edit-done-subtitle": "Filtro changiê",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Voutros changements]] du [[Special:AbuseFilter/$1|filtro $3]] sont étâs enregistrâs.",

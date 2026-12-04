@@ -17,7 +17,6 @@
 	"abusefilter-edit-warn-preview": "Preview zgjedhur mesazh",
 	"abusefilter-edit-warn-edit": "Krijo / Edito mesazhin e zgjedhur",
 	"abusefilter-edit-tag-tag": "Tags për të aplikuar (një për çdo rresht):",
-	"abusefilter-edit-denied": "Ju nuk mund të shihni detajet e këtij filtri, sepse ajo është e fshehur prej pamjes publike.",
 	"abusefilter-edit-main": "parametrave Filter",
 	"abusefilter-edit-done-subtitle": "Filter redaktuar",
 	"abusefilter-edit-done": "Ju keni ruajtur me sukses ndryshimet tuaja për të [[Special:AbuseFilter/$1|filtruar $3]].",

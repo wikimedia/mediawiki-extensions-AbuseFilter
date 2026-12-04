@@ -152,7 +152,6 @@
 	"abusefilter-edit-warn-preview": "Přehlad wubraneje powěsće",
 	"abusefilter-edit-warn-edit": "Wubranu powěsć wutworić/wobdźěłać",
 	"abusefilter-edit-tag-tag": "Taflički, kotrež maja so nałožić (jedna na linku):",
-	"abusefilter-edit-denied": "Njemóžeš sej podrobnosće tutoho filtra wobhladać, dokelž je před zjawnym wobhladanjom schowany.",
 	"abusefilter-edit-main": "Filtrowe parametry",
 	"abusefilter-edit-done-subtitle": "Fitler wobdźěłany",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Twoje změny]] na [[Special:AbuseFilter/$1|filtrje $3]] su so składowali.",

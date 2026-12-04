@@ -269,8 +269,6 @@
 	"abusefilter-block-anon": "Аноним хайырланыучуланы блок эт",
 	"abusefilter-block-user": "регистрация этилген хайырланыучуланы блок эт",
 	"abusefilter-block-talk": "сюзюу бет блок этилди",
-	"abusefilter-edit-denied": "Джашырылгъаны себебли, бу фильтрни толу хапарлауларына къараяллыкъ тюлсюз.",
-	"abusefilter-edit-denied-protected-vars": "Бу фильтрни деталларын, ол къорууланнган тюрленнгенлени хайырланнганы эмда ачыкъ кёрюнюуден джашырылгъаны себебли, сен кёраллыкъ тюлсе. $1",
 	"abusefilter-edit-main": "Фильтрни параметрлери",
 	"abusefilter-edit-done-subtitle": "Фильтр тюзетилди",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/$1|$3 фильтр]] ючюн [[Special:AbuseFilter/history/$1/diff/prev/$2|тюзетиулеригиз]] сакъланнганды.",

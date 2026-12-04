@@ -154,7 +154,6 @@
 	"abusefilter-edit-warn-preview": "Previsualisé ël mëssagi selessionà",
 	"abusefilter-edit-warn-edit": "Creé o modifiché ël mëssagi selessionà",
 	"abusefilter-edit-tag-tag": "Tichëtte da apliché (un-a për linia):",
-	"abusefilter-edit-denied": "It peule pa vardé ij detaj dë sto filtr, përchè a l'é stërmà da la vista pùblica.",
 	"abusefilter-edit-main": "Paràmetr dël filtr",
 	"abusefilter-edit-done-subtitle": "Filtr modificà",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Soe modìfiche]] al [[Special:AbuseFilter/$1|fìlter $3]] a son ëstàite argistrà.",

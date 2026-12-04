@@ -230,7 +230,6 @@
 	"abusefilter-block-anon": "Forbari anonimulojn",
 	"abusefilter-block-user": "forbari registritajn uzantojn",
 	"abusefilter-block-talk": "diskutpaĝo blokita",
-	"abusefilter-edit-denied": "Vi ne rajtas vidi detalojn pri ĉi tiu filtrilo, ĉar ĝi estas kaŝita de publika vido",
 	"abusefilter-edit-main": "Filtraj parametroj",
 	"abusefilter-edit-done-subtitle": "Filtrilo redaktita",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Viaj ŝanĝoj]] de [[Special:AbuseFilter/$1|filtrilo $3]] estis konservitaj.",

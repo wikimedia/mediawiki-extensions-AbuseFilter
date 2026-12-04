@@ -153,7 +153,6 @@
 	"abusefilter-edit-warn-preview": "Pśeglěd wubraneje powěźeńki",
 	"abusefilter-edit-warn-edit": "Wubranu powěźeńku napóraś/wobźěłaś",
 	"abusefilter-edit-tag-tag": "Toflicki, kótarež maju se nałožyś (jadna na smužku):",
-	"abusefilter-edit-denied": "Njamóžoš se drobnostki toś togo filtra woglědaś, dokulaž jo pśed zjawnym woglědanim schowany.",
 	"abusefilter-edit-main": "Filtrowe parametry",
 	"abusefilter-edit-done-subtitle": "Filter wobźěłany",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Twóje změny]] na [[Special:AbuseFilter/$1|filtrje $3]] su se składowali.",

@@ -197,7 +197,6 @@
 	"abusefilter-edit-tag-tag": "Mga [[Special:Tags|tatak]] na gamiton:",
 	"abusefilter-block-anon": "Kubkubon an dae bistadong paragamit sana",
 	"abusefilter-block-user": "bagaton an mga rehistradong paragamit",
-	"abusefilter-edit-denied": "Ika dae makakahiling sa mga detalye kaining saraan, nin huli ta ini itinago gikan sa paghiling nin publiko.",
 	"abusefilter-edit-main": "Mga parametro nin saraan",
 	"abusefilter-edit-done-subtitle": "An saraan pinagliwat",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|An Saimong mga kaliwatan]] pasiring sa [[Special:AbuseFilter/$1|filter $3]] pinagtagama na.",

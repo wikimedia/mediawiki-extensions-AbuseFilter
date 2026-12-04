@@ -257,8 +257,6 @@
 	"abusefilter-block-anon": "বেনামী ব্যবহারকারীদের বাধা দিন",
 	"abusefilter-block-user": "নিবন্ধিত ব্যবহারকারীদের বাধা দিন",
 	"abusefilter-block-talk": "আলাপ পাতা অবরুদ্ধ",
-	"abusefilter-edit-denied": "আপনি এই ছাঁকনির বিস্তারিত দেখতে পারবেন না, কারণ এটি জনসাধারণের প্রদর্শনের থেকে লুকানো রয়েছে।",
-	"abusefilter-edit-denied-protected-vars": "আপনি এই ছাঁকনির বিশদ বিবরণ দেখতে পারবেন না, কারণ এটি সুরক্ষিত ভেরিয়েবল ব্যবহার করে যা সর্বসাধারণের দৃষ্টি থেকে লুকানো থাকে।",
 	"abusefilter-edit-main": "ছাঁকনির প্যারামিটারসমূহ",
 	"abusefilter-edit-done-subtitle": "ছাঁকনি সম্পাদিত হয়েছে",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/$1|$3 নং ছাঁকনিতে]] [[Special:AbuseFilter/history/$1/diff/prev/$2|আপনার সম্পাদনা]] সংরক্ষিত হয়েছে।",

@@ -199,7 +199,6 @@
 	"abusefilter-block-anon": "گمنام صارفین پر پابندی",
 	"abusefilter-block-user": "مندرج صارفین پر پابندی",
 	"abusefilter-block-talk": "تبادلہ خیال کی ترمیم ممنوع",
-	"abusefilter-edit-denied": "آپ شاید اس مقطر کی تفصیلات نہ دیکھ سکیں، کیونکہ اسے مخفی رکھا گیا ہے۔",
 	"abusefilter-edit-main": "فلٹر کے پیرامیٹر",
 	"abusefilter-edit-done-subtitle": "فلٹر ترمیم",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/$1|مقطر $3]] میں \n[[Special:AbuseFilter/history/$1/diff/prev/$2|آپ کی تبدیلیاں]] محفوظ ہو گئیں۔",

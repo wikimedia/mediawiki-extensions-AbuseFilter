@@ -252,7 +252,6 @@
 	"abusefilter-block-anon": "Блокиране на анонимни потребители",
 	"abusefilter-block-user": "блокиране на регистрирани потребители",
 	"abusefilter-block-talk": "беседата е блокирана",
-	"abusefilter-edit-denied": "Не може да видите детайлите на този филтър, тъй като са скрити от публичен достъп.",
 	"abusefilter-edit-main": "Параметри на филтъра",
 	"abusefilter-edit-done-subtitle": "Филтърът беше редактиран",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Вашите промени]] във [[Special:AbuseFilter/$1|филтър $3]] бяха съхранени успешно.",

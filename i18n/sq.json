@@ -236,7 +236,6 @@
 	"abusefilter-edit-tag-tag": "[[Special:Tags|Etiketa]] për t’u aplikuar:",
 	"abusefilter-block-anon": "Blloko përdoruesit anonimë",
 	"abusefilter-block-user": "blloko përdoruesit e regjistruar",
-	"abusefilter-edit-denied": "Mund të mos i shihni dot hollësitë e këtij filtri, ngaqë për të s’lejohet parja publike.",
 	"abusefilter-edit-main": "Parametrat e filterit",
 	"abusefilter-edit-done-subtitle": "Filtri i redaktuar",
 	"abusefilter-edit-done": "U ruajtën [[Special:AbuseFilter/history/$1/diff/prev/$2|ndryshimet tuaja]] te [[Special:AbuseFilter/$1|filtri $3]].",

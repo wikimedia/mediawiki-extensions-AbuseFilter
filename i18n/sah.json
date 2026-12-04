@@ -148,7 +148,6 @@
 	"abusefilter-edit-warn-preview": "Талбыт суруккун ыытыах иннинэ көрүү",
 	"abusefilter-edit-warn-edit": "Талбыт суруккун уларытыы/саҥаттан суруйуу",
 	"abusefilter-edit-tag-tag": "Туттуллар бэлиэлэр (устуруокаҕа биирдии):",
-	"abusefilter-edit-denied": "Бу сиидэ туһунан сиһилии көрөр кыаҕыҥ суох, тоҕо диэтэххэ ол көннөрү кыттааччыларга көстүбэт.",
 	"abusefilter-edit-main": "Сиидэ туруоруулара",
 	"abusefilter-edit-done-subtitle": "Сиидэ уларыйда",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/$1|$3 сиидэҕэ]] уларытыы оҥорбутуҥ [[Special:AbuseFilter/history/$1/diff/prev/$2|сөпкө бигэргэтилиннэ]].",

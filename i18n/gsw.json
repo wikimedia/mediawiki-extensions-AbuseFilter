@@ -150,7 +150,6 @@
 	"abusefilter-edit-warn-preview": "Vorschau uusgwehlti Nochricht",
 	"abusefilter-edit-warn-edit": "Leg uusgwehlti Nochricht aa oder bearbeit si",
 	"abusefilter-edit-tag-tag": "Giltigi Label (eis pro Zyyle):",
-	"abusefilter-edit-denied": "Du chasch d Detail vu däm Filter nit bschaue, wel si versteckt sin.",
 	"abusefilter-edit-main": "Filterparameter",
 	"abusefilter-edit-done-subtitle": "Filter bearbeitet",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Dyyni Änderige]] am [[Special:AbuseFilter/$1|Filter $3]] sin erfolgryych gspycheret wore.",

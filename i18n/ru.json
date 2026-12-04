@@ -348,7 +348,6 @@
 	"abusefilter-block-anon": "Блокировать анонимных участников",
 	"abusefilter-block-user": "блокировать зарегистрированных участников",
 	"abusefilter-block-talk": "страница обсуждения заблокирована",
-	"abusefilter-edit-denied": "Вы не можете просмотреть подробную информацию об этом фильтре, так как она скрыта от обычных участников.",
 	"abusefilter-edit-denied-suppressed": "Вы не можете просмотреть подробности этого фильтра, поскольку они скрыты.",
 	"abusefilter-edit-main": "Параметры фильтра",
 	"abusefilter-edit-done-subtitle": "Фильтр исправлен",

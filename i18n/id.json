@@ -296,7 +296,6 @@
 	"abusefilter-block-anon": "Blokir pengguna anonim",
 	"abusefilter-block-user": "Blokir pengguna terdaftar",
 	"abusefilter-block-talk": "Halaman pembicaraan diblokir",
-	"abusefilter-edit-denied": "Anda tidak dapat melihat rincian filter ini, karena rincian filter telah disembunyikan dari publik.",
 	"abusefilter-edit-main": "Parameter filter",
 	"abusefilter-edit-done-subtitle": "Filter telah disunting",
 	"abusefilter-edit-done": "Anda berhasil menyimpan [[Special:AbuseFilter/history/$1/diff/prev/$2|perubahan]] [[Special:AbuseFilter/$1|filter $3]].",

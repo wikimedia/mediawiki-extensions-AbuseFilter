@@ -190,7 +190,6 @@
 	"abusefilter-edit-tag-tag": "ബാധകമാക്കേണ്ട [[Special:Tags|റ്റാഗുകൾ]]:",
 	"abusefilter-block-user": "അംഗത്വമെടുത്തിട്ടുള്ളവരെ തടയുക",
 	"abusefilter-block-talk": "സംവാദത്താൾ തടഞ്ഞിരിക്കുന്നു",
-	"abusefilter-edit-denied": "താങ്കൾക്ക് ഈ അരിപ്പയുടെ വിവരങ്ങൾ കാണാൻ കഴിയണമെന്നില്ല, അത് പൊതുദൃഷ്ടിയിൽ നിന്നും മറയ്ക്കപ്പെട്ടതാണ്.",
 	"abusefilter-edit-main": "അരിപ്പയ്ക്കായുള്ള ചരങ്ങൾ",
 	"abusefilter-edit-done-subtitle": "അരിപ്പ തിരുത്തി",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/$1|അരിപ്പ $3]]-ൽ [[Special:AbuseFilter/history/$1/diff/prev/$2|താങ്കൾ വരുത്തിയ മാറ്റങ്ങൾ]] വിജയകരമായി സേവ് ചെയ്തിരിക്കുന്നു.",

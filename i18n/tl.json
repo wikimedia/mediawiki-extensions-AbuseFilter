@@ -161,7 +161,6 @@
 	"abusefilter-edit-warn-preview": "Ipakita/itago ang paunang tingnan ng piniling mensahe",
 	"abusefilter-edit-warn-edit": "Likhain/Baguhin ang piniling mensahe",
 	"abusefilter-edit-tag-tag": "Mga [[Special:Tags|etiketang]] gagamitin:",
-	"abusefilter-edit-denied": "Hindi mo maaaring tingnan ang mga detalye ng pansalang ito, dahil nakatago ito mula sa pagtanaw ng madla.",
 	"abusefilter-edit-main": "Mga parametro ng pansala",
 	"abusefilter-edit-done-subtitle": "Binagong pansala",
 	"abusefilter-edit-done": "Matagumpay mong naitala ang iyong mga binago sa [[Special:AbuseFilter/$1|pansalang $3]].",

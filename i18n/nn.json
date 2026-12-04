@@ -180,7 +180,6 @@
 	"abusefilter-edit-disallow-edit": "Opprett/endra vald melding",
 	"abusefilter-edit-tag-tag": "[[Special:Tags|Merke]] som skal setjast på (eitt per line):",
 	"abusefilter-edit-tag-placeholder": "Legg til merke (eitt per line eller åtskilde med komma)",
-	"abusefilter-edit-denied": "Du kan ikkje sjå detaljane for filteret sidan det er løynt frå offentleg vising.",
 	"abusefilter-edit-main": "Filterparametrar",
 	"abusefilter-edit-done-subtitle": "Filter endra",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Endringane dine]] i [[Special:AbuseFilter/$1|filter $3]] har vorte lagra.",

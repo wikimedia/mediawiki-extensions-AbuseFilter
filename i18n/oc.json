@@ -176,7 +176,6 @@
 	"abusefilter-edit-disallow-other": "Autre messsatge",
 	"abusefilter-edit-disallow-actions": "Accions :",
 	"abusefilter-edit-tag-tag": "[[Special:Tags|Balisas]] d'aplicar (una per linha) :",
-	"abusefilter-edit-denied": "Podètz pas veire los detalhs d'aqueste filtre, perque es amagat a la vista del public",
 	"abusefilter-edit-main": "Paramètres del filtre",
 	"abusefilter-edit-done-subtitle": "Filtre modificat",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Vòstras modificacions]] al [[Special:AbuseFilter/$1|filtre $3]] son estadas enregistradas.",

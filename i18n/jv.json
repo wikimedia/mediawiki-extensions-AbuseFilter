@@ -167,7 +167,6 @@
 	"abusefilter-edit-warn-edit": "Gawé/Besut layang kang pinilih",
 	"abusefilter-edit-disallow-other": "Layang liyané",
 	"abusefilter-edit-tag-tag": "[[Special:Tags|Tenger]] kang bisa kaenggo:",
-	"abusefilter-edit-denied": "Panjenengan mungkin ora ndeleng rerincèn saka saringan iki amarga kuwi pancen didhelikaké saka umum.",
 	"abusefilter-edit-main": "Paramètèr saringan",
 	"abusefilter-edit-done-subtitle": "Saringan wis dibesut",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Owahané panjenengan]] tumrap [[Special:AbuseFilter/$1|saringan $3]] wis disimpen.",

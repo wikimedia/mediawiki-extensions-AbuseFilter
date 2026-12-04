@@ -261,7 +261,6 @@
 	"abusefilter-block-anon": "Bluècche le utinde anonime",
 	"abusefilter-block-user": "blocche le utinde reggistrate",
 	"abusefilter-block-talk": "pàgene de le 'ngazzaminde bloccate",
-	"abusefilter-edit-denied": "Non ge puè uardà le dettaglie de stu filtre, purcé jè scunnute da 'a viste d'u pubbleche.",
 	"abusefilter-edit-main": "Parametre d'u filtre",
 	"abusefilter-edit-done-subtitle": "Filtre cangiate",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Le cangiaminde tune]] a 'u [[Special:AbuseFilter/$1|filtre $3]] onne state reggistrate.",

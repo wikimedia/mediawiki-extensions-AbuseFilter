@@ -197,7 +197,6 @@
 	"abusefilter-block-anon": "Блакаваць ананімных удзельнікаў",
 	"abusefilter-block-user": "блакаваць зарэгістраваных удзельнікаў",
 	"abusefilter-block-talk": "старонка размоў заблакавана",
-	"abusefilter-edit-denied": "Вы не можаце праглядзець дэталі гэтага фільтру, таму што яны схаваныя ад агульнага прагляду.",
 	"abusefilter-edit-main": "Параметры фільтру",
 	"abusefilter-edit-done-subtitle": "Фільтр зменены",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Вашыя змены]] [[Special:AbuseFilter/$1|фільтру $3]] былі захаваныя.",
