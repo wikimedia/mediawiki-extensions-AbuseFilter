@@ -19,6 +19,12 @@ use Wikimedia\TestingAccessWrapper;
 class FilterStoreTest extends MediaWikiIntegrationTestCase {
 	use FilterFromSpecsTestTrait;
 	use MockAuthorityTrait;
+	use ProtectedVarsTestTrait;
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->clearProtectedVarRelatedHooks();
+	}
 
 	private function createFilter( int $id ): void {
 		$filter = $this->getFilterFromSpecs( [ 'id' => $id ] );
@@ -62,6 +68,8 @@ class FilterStoreTest extends MediaWikiIntegrationTestCase {
 	}
 
 	public function testSaveFilter_invalid() {
+		$this->setUserLang( 'qqx' );
+
 		$row = [
 			'id' => null,
 			'rules' => '1==1',
@@ -71,18 +79,18 @@ class FilterStoreTest extends MediaWikiIntegrationTestCase {
 			]
 		];
 
-		// We use restricted actions because that's the last check
-		$expectedError = 'abusefilter-edit-restricted';
-
 		$origFilter = MutableFilter::newDefault();
 		$newFilter = $this->getFilterFromSpecs( $row );
 
 		$user = $this->getTestUser()->getUser();
-		// Assign -modify and -modify-global, but not -modify-restricted
-		$this->overrideUserPermissions( $user, [ 'abusefilter-modify' ] );
+		$this->overrideUserPermissions( $user, [ 'abusefilter-view', 'abusefilter-modify' ] );
 		$status = AbuseFilterServices::getFilterStore()->saveFilter( $user, $row['id'], $newFilter, $origFilter );
 
-		$this->assertStatusWarning( $expectedError, $status );
+		$this->assertStatusError( 'abusefilter-error-cannot-save', $status );
+		$this->assertStringContainsString(
+			'(action-abusefilter-modify-restricted)',
+			$status->getMessages()[0]->getParams()[0]->getValue()
+		);
 	}
 
 	public function testSaveFilter_noChange() {

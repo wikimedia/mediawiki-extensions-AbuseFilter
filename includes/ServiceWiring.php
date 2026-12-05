@@ -191,7 +191,8 @@ return [
 	ServiceNames::FilterValidator => static function ( MediaWikiServices $services ): FilterValidator {
 		return new FilterValidator(
 			$services->get( ChangeTagValidator::SERVICE_NAME ),
-			$services->get( ConsequencesRegistry::SERVICE_NAME ),
+			$services->get( FilterAccessManager::SERVICE_NAME ),
+			RequestContext::getMain(),
 			$services->get( RuleCheckerFactory::SERVICE_NAME ),
 			$services->get( PermManager::SERVICE_NAME ),
 			new ServiceOptions(

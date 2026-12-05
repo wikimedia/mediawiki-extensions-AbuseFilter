@@ -688,4 +688,93 @@ class FilterAccessManagerTest extends MediaWikiIntegrationTestCase {
 			'expectedCause' => 'edit-global',
 		];
 	}
+
+	/**
+	 * @dataProvider provideCanEditStatusCheckViewDisabled
+	 */
+	public function testCanEditStatusCheckViewDisabled(
+		?bool $blocked, array $rights, array $currentSpecs, array $expectedErrors, string $expectedCause,
+	): void {
+		$status = $this->getFilterAccessManager()->canEditStatus(
+			$this->mockAuthorityWithOptionalBlockAndPermissions( $blocked, $rights ),
+			$this->getExistingFilter( $currentSpecs ),
+			[ 'checkView' => false ],
+		);
+
+		if ( $expectedErrors === [] ) {
+			$this->assertPermissionStatusGood( $status );
+		} else {
+			$this->assertPermissionStatusNotGood( $expectedErrors, $status );
+		}
+		$this->assertSame( $expectedCause, $status->statusData['cause'] );
+	}
+
+	public static function provideCanEditStatusCheckViewDisabled(): Generator {
+		$viewEdit = [ 'abusefilter-view', 'abusefilter-modify' ];
+
+		// Passing [ 'blocked' => true ] when a permission error is expected
+		// since it should be prioritized over a block error
+		yield 'does not have abusefilter-view' => [
+			'blocked' => true,
+			'rights' => [],
+			'currentSpecs' => [],
+			'expectedErrors' => [ 'permission' => 'abusefilter-view' ],
+			'expectedCause' => 'view-view',
+		];
+		yield 'has abusefilter-modify but does not have abusefilter-view' => [
+			'blocked' => true,
+			'rights' => [ 'abusefilter-modify' ],
+			'currentSpecs' => [],
+			'expectedErrors' => [ 'permission' => 'abusefilter-view' ],
+			'expectedCause' => 'view-view',
+		];
+		yield 'has abusefilter-view but does not have abusefilter-modify' => [
+			'blocked' => true,
+			'rights' => [ 'abusefilter-view' ],
+			'currentSpecs' => [],
+			'expectedErrors' => [ 'permission' => 'abusefilter-modify' ],
+			'expectedCause' => 'edit-edit',
+		];
+		yield 'has both abusefilter-view and abusefilter-modify' => [
+			'blocked' => null,
+			'rights' => $viewEdit,
+			'currentSpecs' => [],
+			'expectedErrors' => [],
+			'expectedCause' => '',
+		];
+		yield 'blocked sitewide, has both abusefilter-view and abusefilter-modify' => [
+			// A sitewide block should still disable the edit rights
+			'blocked' => true,
+			'rights' => $viewEdit,
+			'currentSpecs' => [],
+			'expectedErrors' => [ 'block' => true ],
+			'expectedCause' => 'edit-blocked',
+		];
+
+		$viewEditSuppress = array_merge( $viewEdit, [ 'viewsuppressed', 'suppressrevision' ] );
+
+		yield 'has suppressrevision, suppressed filter' => [
+			'blocked' => null,
+			'rights' => $viewEditSuppress,
+			'currentSpecs' => [ 'privacy' => Flags::FILTER_SUPPRESSED ],
+			'expectedErrors' => [],
+			'expectedCause' => '',
+		];
+
+		// Cases that would fail as a view-* error with [ 'checkView' => true ]
+		yield 'has viewsuppressed but lacks suppressrevision, suppressed filter' => [
+			'blocked' => null,
+			'rights' => array_merge( $viewEdit, [ 'viewsuppressed' ] ),
+			'currentSpecs' => [ 'privacy' => Flags::FILTER_SUPPRESSED ],
+			'expectedErrors' => [ 'message' => 'abusefilter-error-cannot-edit-suppressed' ],
+			'expectedCause' => 'edit-suppressed',
+		];
+		yield 'blocked sitewide, has suppressrevision, suppressed filter' => [
+			'blocked' => true,
+			'rights' => $viewEditSuppress,
+			'currentSpecs' => [ 'privacy' => Flags::FILTER_SUPPRESSED ],
+			'expectedErrors' => [ 'block' => true ],
+			'expectedCause' => 'edit-blocked',
+		];
+	}
 }

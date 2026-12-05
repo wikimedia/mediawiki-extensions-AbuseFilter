@@ -157,6 +157,11 @@ class FilterAccessManager {
 	 *
 	 * If error details are not required, use {@link canEdit} instead.
 	 *
+	 * @param Authority $authority
+	 * @param AbstractFilter $filter
+	 * @param array{checkView?:bool} $options Additional options:
+	 *   - `checkView`: Whether to check view permissions (defaults to `true`). Set this to `false`
+	 *     only when the caller handles the skipped checks separately.
 	 * @return AFPermissionStatus The `::$statusData` property is always an array containing a
 	 *   string `cause` value. This value is an empty string if the status is good, or identifies
 	 *   the reason for the error otherwise: `edit-edit`, `edit-global`, `edit-restricted`,
@@ -166,18 +171,30 @@ class FilterAccessManager {
 	 *   See `::canViewStatus` for details.
 	 * @see self::canViewStatus
 	 */
-	public function canEditStatus( Authority $authority, AbstractFilter $filter ): AFPermissionStatus {
-		$viewStatus = $this->canViewStatus( $authority, $filter );
-		if ( !$viewStatus->isGood() ) {
-			// View access is a prerequisite for editing a filter. No fall-through is needed for block
-			// errors here because they indicate that the $filter (or a historical $filter's current
-			// revision) is non-public and $authority lacks permission to view it.
-			return $viewStatus;
+	public function canEditStatus(
+		Authority $authority, AbstractFilter $filter, array $options = []
+	): AFPermissionStatus {
+		$options += [ 'checkView' => true ];
+
+		if ( $options['checkView'] ) {
+			$viewStatus = $this->canViewStatus( $authority, $filter );
+			if ( !$viewStatus->isGood() ) {
+				// View access is a prerequisite for editing a filter. No fall-through is needed for block
+				// errors here because they indicate that the $filter (or a historical $filter's current
+				// revision) is non-public and $authority lacks permission to view it.
+				return $viewStatus;
+			}
 		}
 
 		$ret = AFPermissionStatus::newGood();
 		$ret->statusData = [ 'cause' => '' ];
 
+		if ( !$options['checkView'] && !$authority->isAllowed( 'abusefilter-view' ) ) {
+			// abusefilter-view is a prerequisite for abusefilter-modify
+			$ret->statusData['cause'] = 'view-view';
+			$ret->setPermission( 'abusefilter-view' );
+			return $ret;
+		}
 		if ( !$this->afPermManager->canEdit( $authority, self::NO_BLOCKCHECK ) ) {
 			$ret->statusData['cause'] = 'edit-edit';
 			$ret->setPermission( 'abusefilter-modify' );

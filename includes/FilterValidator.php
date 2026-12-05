@@ -4,10 +4,11 @@ namespace MediaWiki\Extension\AbuseFilter;
 
 use MediaWiki\Config\ServiceOptions;
 use MediaWiki\Extension\AbuseFilter\ChangeTags\ChangeTagValidator;
-use MediaWiki\Extension\AbuseFilter\Consequences\ConsequencesRegistry;
 use MediaWiki\Extension\AbuseFilter\Filter\AbstractFilter;
 use MediaWiki\Extension\AbuseFilter\Parser\Exception\UserVisibleException;
 use MediaWiki\Extension\AbuseFilter\Parser\RuleCheckerFactory;
+use MediaWiki\Extension\AbuseFilter\Permissions\FilterAccessManager;
+use MediaWiki\Language\MessageLocalizer;
 use MediaWiki\Message\Message;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\Status\Status;
@@ -34,7 +35,8 @@ class FilterValidator {
 
 	public function __construct(
 		private readonly ChangeTagValidator $changeTagValidator,
-		private readonly ConsequencesRegistry $consRegistry,
+		private readonly FilterAccessManager $filterAccessManager,
+		private readonly MessageLocalizer $messageLocalizer,
 		private readonly RuleCheckerFactory $ruleCheckerFactory,
 		private readonly AbuseFilterPermissionManager $permManager,
 		ServiceOptions $options
@@ -104,19 +106,14 @@ class FilterValidator {
 			return $protectedVarsStatus;
 		}
 
-		$globalPermStatus = $this->checkGlobalFilterEditPermission( $performer, $newFilter, $originalFilter );
-		if ( !$globalPermStatus->isGood() ) {
-			return $globalPermStatus;
+		$editPermStatus = $this->checkEditPermissions( $performer, $newFilter, $originalFilter );
+		if ( !$editPermStatus->isGood() ) {
+			return $editPermStatus;
 		}
 
 		$globalFilterMsgStatus = $this->checkMessagesOnGlobalFilters( $newFilter );
 		if ( !$globalFilterMsgStatus->isGood() ) {
 			return $globalFilterMsgStatus;
-		}
-
-		$restrictedActionsStatus = $this->checkRestrictedActions( $performer, $newFilter, $originalFilter );
-		if ( !$restrictedActionsStatus->isGood() ) {
-			return $restrictedActionsStatus;
 		}
 
 		$filterGroupStatus = $this->checkGroup( $newFilter );
@@ -289,22 +286,21 @@ class FilterValidator {
 		return $ret;
 	}
 
-	/**
-	 * @param Authority $performer
-	 * @param AbstractFilter $newFilter
-	 * @param AbstractFilter $originalFilter
-	 * @return Status
-	 */
-	public function checkGlobalFilterEditPermission(
+	public function checkEditPermissions(
 		Authority $performer,
 		AbstractFilter $newFilter,
 		AbstractFilter $originalFilter
 	): Status {
-		if (
-			!$this->permManager->canEditFilter( $performer, $newFilter ) ||
-			!$this->permManager->canEditFilter( $performer, $originalFilter )
-		) {
-			return Status::newFatal( 'abusefilter-edit-notallowed-global' );
+		// Skip the view checks for the new filter only: ::checkCanViewProtectedVariables has
+		// already reported its protected variables, and the edit checks cover the rest.
+		foreach ( [ $newFilter, $originalFilter ] as $filter ) {
+			$options = [ 'checkView' => $filter === $originalFilter ];
+			$permStatus = $this->filterAccessManager->canEditStatus( $performer, $filter, $options );
+			if ( !$permStatus->isGood() ) {
+				return Status::newFatal(
+					$permStatus->getErrorListMessage( 'abusefilter-error-cannot-save', $this->messageLocalizer )
+				);
+			}
 		}
 		return Status::newGood();
 	}
@@ -319,28 +315,6 @@ class FilterValidator {
 			)
 		) {
 			$ret->error( 'abusefilter-edit-notallowed-global-custom-msg' );
-		}
-		return $ret;
-	}
-
-	/**
-	 * @param Authority $performer
-	 * @param AbstractFilter $newFilter
-	 * @param AbstractFilter $originalFilter
-	 * @return Status
-	 */
-	public function checkRestrictedActions(
-		Authority $performer,
-		AbstractFilter $newFilter,
-		AbstractFilter $originalFilter
-	): Status {
-		$ret = Status::newGood();
-		$enabledActionNames = array_keys( $newFilter->getActions() + $originalFilter->getActions() );
-		if (
-			$this->consRegistry->filterRestrictedActionNames( $enabledActionNames ) !== []
-			&& !$this->permManager->canEditFilterWithRestrictedActions( $performer )
-		) {
-			$ret->error( 'abusefilter-edit-restricted' );
 		}
 		return $ret;
 	}

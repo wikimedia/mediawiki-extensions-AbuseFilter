@@ -8,7 +8,6 @@ use MediaWiki\Block\DatabaseBlock;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionManager;
 use MediaWiki\Extension\AbuseFilter\Filter\AbstractFilter;
 use MediaWiki\Extension\AbuseFilter\Filter\Flags;
-use MediaWiki\Extension\AbuseFilter\Filter\MutableFilter;
 use MediaWiki\Extension\AbuseFilter\Filter\Specs;
 use MediaWiki\Extension\AbuseFilter\Hooks\AbuseFilterHookRunner;
 use MediaWiki\Extension\AbuseFilter\Parser\RuleCheckerFactory;
@@ -146,88 +145,6 @@ class AbuseFilterPermissionManagerTest extends MediaWikiUnitTestCase {
 		$this->assertSame(
 			$expected,
 			$this->getPermMan()->canEditGlobal( $performer, $checkBlocks )
-		);
-	}
-
-	public static function provideCanEditFilter(): Generator {
-		foreach ( [
-			'blocked sitewide' => [ true, [], false ],
-			'partially blocked' => [ false, [], false ],
-			'unblocked, no right' => [ null, [], false ],
-			'success' => [ null, [ 'abusefilter-modify' ], true ],
-		] as $name => $editArgs ) {
-			foreach ( [
-				'not allowed' => [ [], false ],
-				'allowed' => [ [ 'abusefilter-modify-global' ], true ],
-			] as $allowed => $globalArgs ) {
-				yield "can edit: $name; can edit global: $allowed; local filter" => [
-					false,
-					$editArgs[0],
-					array_merge( $editArgs[1], $globalArgs[0] ),
-					$editArgs[2]
-				];
-				yield "can edit: $name; can edit global: $allowed; global filter" => [
-					true,
-					$editArgs[0],
-					array_merge( $editArgs[1], $globalArgs[0] ),
-					$editArgs[2] && $globalArgs[1]
-				];
-			}
-		}
-	}
-
-	/**
-	 * @dataProvider provideCanEditFilter
-	 */
-	public function testCanEditFilter(
-		$globalFilter,
-		$block,
-		array $rights,
-		bool $expected
-	) {
-		$filter = MutableFilter::newDefault();
-		$filter->setGlobal( $globalFilter );
-		if ( $block !== null ) {
-			$siteWide = $block;
-			$block = $this->createMock( DatabaseBlock::class );
-			$block->method( 'isSitewide' )->willReturn( $siteWide );
-			$performer = $this->mockUserAuthorityWithBlock(
-				$this->mockRegisteredUltimateAuthority()->getUser(),
-				$block,
-				$rights
-			);
-		} else {
-			$performer = $this->mockRegisteredAuthorityWithPermissions( $rights );
-		}
-		$this->assertSame(
-			$expected,
-			$this->getPermMan()->canEditFilter( $performer, $filter )
-		);
-	}
-
-	public static function provideCanEditFilterWhenFilterIsSuppressed(): array {
-		return [
-			'User has both viewsuppressed and suppressrevision' => [
-				[ 'abusefilter-modify', 'viewsuppressed', 'suppressrevision' ], true,
-			],
-			'User has suppressrevision' => [
-				[ 'abusefilter-modify', 'suppressrevision' ], false,
-			],
-			'User has viewsuppressed' => [
-				[ 'abusefilter-modify', 'viewsuppressed' ], false,
-			],
-		];
-	}
-
-	/** @dataProvider provideCanEditFilterWhenFilterIsSuppressed */
-	public function testCanEditFilterWhenFilterIsSuppressed( array $rights, bool $expected ) {
-		$filter = MutableFilter::newDefault();
-		$filter->setSuppressed( true );
-		$performer = $this->mockRegisteredAuthorityWithPermissions( $rights );
-
-		$this->assertSame(
-			$expected,
-			$this->getPermMan()->canEditFilter( $performer, $filter )
 		);
 	}
 

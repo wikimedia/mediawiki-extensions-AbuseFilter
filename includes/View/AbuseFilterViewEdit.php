@@ -115,6 +115,9 @@ class AbuseFilterViewEdit extends AbuseFilterView {
 
 		$importText = $request->wasPosted() ? $request->getRawVal( 'wpImportText' ) : null;
 
+		// TODO: Call ::attemptSave whenever the request is POSTed and is not an import,
+		// regardless of $canEdit. FilterStore::saveFilter runs FilterValidator::checkAll,
+		// which reports permission and block errors that arise after the editor was opened.
 		if ( $importText === null && $request->wasPosted() && $canEdit ) {
 			$this->attemptSave( $filter, $history_id );
 			return;

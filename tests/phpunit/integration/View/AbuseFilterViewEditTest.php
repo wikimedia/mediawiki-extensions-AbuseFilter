@@ -328,6 +328,59 @@ class AbuseFilterViewEditTest extends SpecialPageTestBase {
 	}
 
 	/**
+	 * @dataProvider provideAttemptSaveInvalidRequest
+	 */
+	public function testAttemptSaveInvalidRequest( array $postData, array $rights, array $expectedErrors ): void {
+		$this->overrideConfigValues( [
+			// Allow saving global filters
+			'AbuseFilterCentralDB' => $this->getConfVar( MainConfigNames::DBname ),
+			'AbuseFilterIsCentral' => true,
+		] );
+
+		// Edge cases where the user's rights changed while editing the filter
+		// or the edit form's HTML was illicitly altered
+		$request = new FauxRequest( $postData + [
+			'wpFilterDescription' => 'Filter',
+			'wpFilterRules' => '1 = 0',
+		], true );
+		$context = RequestContext::getMain();
+		$context->setRequest( $request );
+		$context->setAuthority( $this->mockRegisteredAuthorityWithPermissions( $rights ) );
+		$context->setLanguage( 'qqx' );
+		$token = $context->getCsrfTokenSet()->getToken( [ 'abusefilter', 'new' ] )->toString();
+		$request->setVal( 'wpEditToken', $token );
+
+		[ $html ] = $this->executeSpecialPage( 'new', context: $context );
+
+		$this->assertStringContainsString( '(abusefilter-error-cannot-save:', $html );
+		foreach ( $expectedErrors as $error ) {
+			$this->assertStringContainsString( $error, $html );
+		}
+		$this->assertStringNotContainsString( '<form', $html, 'Filter editor is displayed' );
+	}
+
+	public static function provideAttemptSaveInvalidRequest(): array {
+		$viewEdit = [ 'abusefilter-view', 'abusefilter-modify' ];
+		return [
+			'global filter without abusefilter-modify-global' => [
+				'postData' => [ 'wpFilterGlobal' => 1 ],
+				'rights' => $viewEdit,
+				'expectedErrors' => [ '(action-abusefilter-modify-global)' ],
+			],
+			'restricted action without abusefilter-modify-restricted' => [
+				'postData' => [ 'wpFilterActionDegroup' => 1 ],
+				'rights' => $viewEdit,
+				'expectedErrors' => [ '(action-abusefilter-modify-restricted)' ],
+			],
+			'suppressed filter without suppressrevision' => [
+				'postData' => [ 'wpFilterSuppressed' => 1 ],
+				'rights' => $viewEdit,
+				'expectedErrors' => [ '(abusefilter-error-cannot-edit-suppressed)' ],
+			],
+		];
+	}
+
+	/**
 	 * @dataProvider provideBuildFilterEditorAccessControl
 	 */
 	public function testBuildFilterEditorAccessControl(

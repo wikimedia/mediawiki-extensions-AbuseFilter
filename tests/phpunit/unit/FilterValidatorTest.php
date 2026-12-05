@@ -5,17 +5,18 @@ namespace MediaWiki\Extension\AbuseFilter\Tests\Unit;
 use Generator;
 use MediaWiki\Config\ServiceOptions;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionManager;
+use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionStatus as AFPermissionStatus;
 use MediaWiki\Extension\AbuseFilter\ChangeTags\ChangeTagValidator;
-use MediaWiki\Extension\AbuseFilter\Consequences\ConsequencesRegistry;
 use MediaWiki\Extension\AbuseFilter\Filter\AbstractFilter;
 use MediaWiki\Extension\AbuseFilter\FilterValidator;
-use MediaWiki\Extension\AbuseFilter\Hooks\AbuseFilterHookRunner;
 use MediaWiki\Extension\AbuseFilter\Parser\Exception\ExceptionBase;
 use MediaWiki\Extension\AbuseFilter\Parser\Exception\InternalException;
 use MediaWiki\Extension\AbuseFilter\Parser\Exception\UserVisibleException;
 use MediaWiki\Extension\AbuseFilter\Parser\FilterEvaluator;
 use MediaWiki\Extension\AbuseFilter\Parser\ParserStatus;
 use MediaWiki\Extension\AbuseFilter\Parser\RuleCheckerFactory;
+use MediaWiki\Extension\AbuseFilter\Permissions\FilterAccessManager;
+use MediaWiki\Language\MessageLocalizer;
 use MediaWiki\Language\RawMessage;
 use MediaWiki\Message\Message;
 use MediaWiki\Permissions\Authority;
@@ -36,35 +37,16 @@ class FilterValidatorTest extends MediaWikiUnitTestCase {
 	/**
 	 * @param AbuseFilterPermissionManager&MockObject|null $permissionManager
 	 * @param FilterEvaluator|null $ruleChecker
-	 * @param array $restrictions
+	 * @param FilterAccessManager|null $filterAccessManager
 	 * @param array $validFilterGroups
 	 * @return FilterValidator
 	 */
 	private function getFilterValidator(
 		?AbuseFilterPermissionManager $permissionManager = null,
 		?FilterEvaluator $ruleChecker = null,
-		array $restrictions = [],
+		?FilterAccessManager $filterAccessManager = null,
 		array $validFilterGroups = [ 'default' ]
 	): FilterValidator {
-		$consRegistry = new ConsequencesRegistry(
-			$this->createMock( AbuseFilterHookRunner::class ),
-			new ServiceOptions(
-				ConsequencesRegistry::CONSTRUCTOR_OPTIONS,
-				[
-					'AbuseFilterActions' => [
-						'throttle' => true,
-						'warn' => true,
-						'disallow' => true,
-						'blockautopromote' => true,
-						'block' => true,
-						'rangeblock' => true,
-						'degroup' => true,
-						'tag' => true,
-					],
-					'AbuseFilterActionRestrictions' => array_fill_keys( $restrictions, true ),
-				]
-			)
-		);
 		if ( !$ruleChecker ) {
 			$ruleChecker = $this->createMock( FilterEvaluator::class );
 			$ruleChecker->method( 'checkSyntax' )->willReturn(
@@ -79,15 +61,19 @@ class FilterValidatorTest extends MediaWikiUnitTestCase {
 		$checkerFactory->method( 'newRuleChecker' )->willReturn( $ruleChecker );
 		if ( !$permissionManager ) {
 			$permissionManager = $this->createMock( AbuseFilterPermissionManager::class );
-			$permissionManager->method( 'canEditFilter' )->willReturn( true );
 			$permissionManager->method( 'getUsedProtectedVariables' )
 				->willReturnCallback( static function ( $usedVariables ) {
 					return array_intersect( $usedVariables, [ 'user_unnamed_ip' ] );
 				} );
 		}
+		if ( !$filterAccessManager ) {
+			$filterAccessManager = $this->createMock( FilterAccessManager::class );
+			$filterAccessManager->method( 'canEditStatus' )->willReturn( AFPermissionStatus::newGood() );
+		}
 		return new FilterValidator(
 			$this->createMock( ChangeTagValidator::class ),
-			$consRegistry,
+			$filterAccessManager,
+			$this->createMock( MessageLocalizer::class ),
 			$checkerFactory,
 			$permissionManager,
 			new ServiceOptions(
@@ -254,41 +240,6 @@ class FilterValidatorTest extends MediaWikiUnitTestCase {
 	}
 
 	/**
-	 * @param bool $canEditNew
-	 * @param bool $canEditOrig
-	 * @param string|null $expectedError
-	 * @dataProvider provideCheckGlobalFilterEditPermission
-	 */
-	public function testCheckGlobalFilterEditPermission(
-		bool $canEditNew,
-		bool $canEditOrig,
-		?string $expectedError
-	) {
-		$permManager = $this->createMock( AbuseFilterPermissionManager::class );
-		$permManager->method( 'canEditFilter' )->willReturnOnConsecutiveCalls( $canEditNew, $canEditOrig );
-		$validator = $this->getFilterValidator( $permManager );
-		$actual = $validator->checkGlobalFilterEditPermission(
-			$this->createMock( Authority::class ),
-			$this->createMock( AbstractFilter::class ),
-			$this->createMock( AbstractFilter::class )
-		);
-		if ( $expectedError ) {
-			$this->assertStatusError( $expectedError, $actual );
-		} else {
-			$this->assertStatusGood( $actual );
-		}
-	}
-
-	public static function provideCheckGlobalFilterEditPermission(): array {
-		return [
-			'none' => [ false, false, 'abusefilter-edit-notallowed-global' ],
-			'cur only' => [ true, false, 'abusefilter-edit-notallowed-global' ],
-			'orig only' => [ false, true, 'abusefilter-edit-notallowed-global' ],
-			'both' => [ true, true, null ]
-		];
-	}
-
-	/**
 	 * @param array $actions
 	 * @param bool $isGlobal
 	 * @param string|null $expectedError
@@ -328,58 +279,6 @@ class FilterValidatorTest extends MediaWikiUnitTestCase {
 			],
 			'both custom but not global' => [ [ 'warn' => [ 'xxx' ], 'disallow' => [ 'yyy' ] ], false, null ]
 		];
-	}
-
-	/**
-	 * @param array $newFilterSpec Map of method names to return value stubbings
-	 * @param array $oldFilterSpec Map of method names to return value stubbings
-	 * @param array $restrictions
-	 * @param bool $canModify
-	 * @param string|null $expectedError
-	 * @dataProvider provideRestrictedActions
-	 */
-	public function testCheckRestrictedActions(
-		array $newFilterSpec,
-		array $oldFilterSpec,
-		array $restrictions,
-		bool $canModify,
-		?string $expectedError
-	) {
-		$permManager = $this->createMock( AbuseFilterPermissionManager::class );
-		$permManager->method( 'canEditFilterWithRestrictedActions' )
-			->willReturn( $canModify );
-
-		$newFilter = $this->createConfiguredMock( AbstractFilter::class, $newFilterSpec );
-		$oldFilter = $this->createConfiguredMock( AbstractFilter::class, $oldFilterSpec );
-
-		$validator = $this->getFilterValidator( $permManager, null, $restrictions );
-		$performer = $this->createMock( Authority::class );
-		$actual = $validator->checkRestrictedActions( $performer, $newFilter, $oldFilter );
-		$this->assertFilterValidatorStatus( $expectedError, $actual );
-	}
-
-	public static function provideRestrictedActions(): Generator {
-		$newFilterSpec = $oldFilterSpec = self::getFilterSpecWithActions( [] );
-		yield 'no restricted actions, with modify-restricted' =>
-			[ $newFilterSpec, $oldFilterSpec, [], true, null ];
-		yield 'no restricted actions, no modify-restricted' =>
-			[ $newFilterSpec, $oldFilterSpec, [], false, null ];
-
-		$restrictions = [ 'degroup' ];
-		$restricted = self::getFilterSpecWithActions( [ 'warn' => [ 'foo' ], 'degroup' => [] ] );
-		$unrestricted = self::getFilterSpecWithActions( [ 'warn' => [ 'foo' ] ] );
-
-		yield 'restricted actions in new version, no modify-restricted' =>
-			[ $restricted, $unrestricted, $restrictions, false, 'abusefilter-edit-restricted' ];
-
-		yield 'restricted actions in old version, no modify-restricted' =>
-			[ $unrestricted, $restricted, $restrictions, false, 'abusefilter-edit-restricted' ];
-
-		yield 'restricted actions in new version, with modify-restricted' =>
-			[ $restricted, $unrestricted, $restrictions, true, null ];
-
-		yield 'restricted actions in old version, with modify-restricted' =>
-			[ $unrestricted, $restricted, $restrictions, true, null ];
 	}
 
 	public function testCheckProtectedVariablesGood() {
@@ -539,35 +438,23 @@ class FilterValidatorTest extends MediaWikiUnitTestCase {
 	/**
 	 * @param array $newFilterSpec Map of method names to return value stubbings
 	 * @param string|null $expectedError
-	 * @param bool $canEditFilter
 	 * @param ParserStatus|null $parserStatus
-	 * @param array $restrictions
 	 * @param bool $isFatalError
-	 * @param bool $canEditRestricted
 	 * @dataProvider provideCheckAll
 	 */
 	public function testCheckAll(
 		array $newFilterSpec,
 		?string $expectedError,
-		bool $canEditFilter = true,
 		?ParserStatus $parserStatus = null,
-		array $restrictions = [],
 		bool $isFatalError = false,
-		bool $canEditRestricted = true
 	) {
-		$permissionManager = $this->createMock( AbuseFilterPermissionManager::class );
-		$permissionManager->method( 'canEditFilter' )
-			->willReturn( $canEditFilter );
-		$permissionManager->method( 'canEditFilterWithRestrictedActions' )
-			->willReturn( $canEditRestricted );
-
 		$parserStatus ??= new ParserStatus( null, [], 1 );
 
 		$ruleChecker = $this->createMock( FilterEvaluator::class );
 		$ruleChecker->method( 'checkSyntax' )
 			->willReturn( $parserStatus );
 
-		$validator = $this->getFilterValidator( $permissionManager, $ruleChecker, $restrictions );
+		$validator = $this->getFilterValidator( null, $ruleChecker );
 		$newFilter = $this->createConfiguredMock( AbstractFilter::class, $newFilterSpec );
 		$origFilter = $this->createMock( AbstractFilter::class );
 
@@ -590,7 +477,7 @@ class FilterValidatorTest extends MediaWikiUnitTestCase {
 
 		$syntaxStatus = new ParserStatus( new UserVisibleException( 'test', 1 ), [], 1 );
 
-		yield 'invalid syntax' => [ $noopFilterSpec, 'abusefilter-edit-badsyntax', true, $syntaxStatus ];
+		yield 'invalid syntax' => [ $noopFilterSpec, 'abusefilter-edit-badsyntax', $syntaxStatus ];
 
 		$missingFieldsFilterSpec = [
 			'getRules' => '',
@@ -627,25 +514,10 @@ class FilterValidatorTest extends MediaWikiUnitTestCase {
 			'abusefilter-edit-invalid-throttlecount'
 		];
 
-		yield 'global filter, no modify-global' => [
-			$noopFilterSpec, 'abusefilter-edit-notallowed-global', false, null, [], true
-		];
-
 		$customWarnFilterSpec = self::getFilterSpecWithActions( [ 'warn' => [ 'foo' ] ] );
 		$customWarnFilterSpec += [ 'isGlobal' => true ];
 		yield 'global filter, custom message' => [
 			$customWarnFilterSpec, 'abusefilter-edit-notallowed-global-custom-msg'
-		];
-
-		$restrictedFilterSpec = self::getFilterSpecWithActions( [ 'degroup' => [] ] );
-		yield 'restricted actions' => [
-			$restrictedFilterSpec,
-			'abusefilter-edit-restricted',
-			true,
-			null,
-			[ 'degroup' ],
-			false,
-			false
 		];
 
 		$invalidGroupFilterSpec = [
@@ -674,7 +546,7 @@ class FilterValidatorTest extends MediaWikiUnitTestCase {
 	public function testCheckGroup( string $group, array $validGroups, ?string $expectedError ) {
 		$filter = $this->createMock( AbstractFilter::class );
 		$filter->expects( $this->atLeastOnce() )->method( 'getGroup' )->willReturn( $group );
-		$actual = $this->getFilterValidator( null, null, [], $validGroups )->checkGroup( $filter );
+		$actual = $this->getFilterValidator( null, null, null, $validGroups )->checkGroup( $filter );
 		$this->assertFilterValidatorStatus( $expectedError, $actual );
 	}
 
