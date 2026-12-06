@@ -640,6 +640,64 @@ class QueryAbuseLogTest extends ApiTestCase {
 		];
 	}
 
+	public function testPrivateFilterExposesRevIdWithoutPrivateDetails(): void {
+		$performer = $this->getTestSysop()->getUserIdentity();
+		$sysopAuthority = new UltimateAuthority( $performer );
+		$this->createFilter(
+			$sysopAuthority,
+			[
+				'id' => '5',
+				'rules' => 'action == "edit"',
+				'name' => 'Private filter with revid',
+				'privacy' => Flags::FILTER_HIDDEN,
+				'lastEditor' => $performer,
+				'lastEditTimestamp' => '20190826000000',
+			]
+		);
+
+		$page = $this->getExistingTestPage();
+		$revId = $page->getLatest();
+		$this->assertGreaterThan( 0, $revId );
+
+		AbuseFilterServices::getAbuseLoggerFactory()->newLogger(
+			$page->getTitle(),
+			$this->getTestUser()->getUser(),
+			VariableHolder::newFromArray( [ 'action' => 'edit' ] )
+		)->addLogEntries( [ 5 => [ 'tag' ] ] );
+
+		$this->getDb()->newUpdateQueryBuilder()
+			->update( 'abuse_filter_log' )
+			->set( [ 'afl_rev_id' => $revId ] )
+			->where( [ 'afl_filter_id' => 5 ] )
+			->caller( __METHOD__ )
+			->execute();
+
+		$logId = (int)$this->newSelectQueryBuilder()
+			->select( 'afl_id' )
+			->from( 'abuse_filter_log' )
+			->where( [ 'afl_filter_id' => 5 ] )
+			->caller( __METHOD__ )
+			->fetchField();
+
+		$unprivileged = $this->mockRegisteredAuthorityWithPermissions( [ 'abusefilter-log' ] );
+		[ $result ] = $this->doApiRequest(
+			[
+				'action' => 'query',
+				'list' => 'abuselog',
+				'afllogid' => $logId,
+				'aflprop' => 'ids|revid',
+			],
+			null,
+			false,
+			$unprivileged
+		);
+
+		$this->assertCount( 1, $result['query']['abuselog'] );
+		$this->assertSame( $logId, $result['query']['abuselog'][0]['id'] );
+		$this->assertSame( '', $result['query']['abuselog'][0]['filter_id'] );
+		$this->assertSame( $revId, $result['query']['abuselog'][0]['revid'] );
+	}
+
 	public function addDBDataOnce() {
 		$timestamp = '20190826000000';
 		$services = $this->getServiceContainer();
