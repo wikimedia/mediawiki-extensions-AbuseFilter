@@ -524,6 +524,7 @@
 	"abusefilter-exception-variablevariable": "set e set_var i richiede che el primo argomento el sia na stringa łeterałe, trovà a'l caràtere $1.",
 	"abusefilter-exception-unknownfunction": "$2 no ła xe na funsion vàłida a'l caràtere $1.",
 	"abusefilter-exception-unusedvars": "Ste variàbiłi no łe xe doparàe: $2.",
+	"abusefilter-error-cannot-view": "No te poł vardar i detaji de sto filtro par {{PLURAL:$2|el motivo seguente|i motivi seguenti}}: $1",
 	"abusefilter-error-cannot-view-suppressed": "No te ghè el permesso de vardar i filtri oscurai.",
 	"abusefilter-error-cannot-edit-suppressed": "No te ghè el permesso de canbiar i filtri oscurai.",
 	"abusefilter-parser-warning-match-empty-regex": "Sta espresion regołare ła corisponde a ła stringa voda, a'l caràtere $1",

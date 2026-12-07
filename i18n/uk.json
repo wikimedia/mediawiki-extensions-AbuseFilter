@@ -542,6 +542,7 @@
 	"abusefilter-exception-variablevariable": "set і set_var передбачають, що перший аргумент має бути літерним рядком, знайдіть символ $1.",
 	"abusefilter-exception-unknownfunction": "$2 не є дійсною функцією з символом $1.",
 	"abusefilter-exception-unusedvars": "Такі змінні не використовуються: $2.",
+	"abusefilter-error-cannot-view": "Ви не можете переглянути деталі цього фільтру з {{PLURAL:$2|такої причини|таких причин}}: $1",
 	"abusefilter-error-cannot-view-suppressed": "Ви не маєте дозволу переглядати приховані фільтри.",
 	"abusefilter-error-cannot-edit-suppressed": "У вас немає дозволу на редагування прихованих фільтрів.",
 	"abusefilter-parser-warning-match-empty-regex": "Цей регулярний вираз відповідає порожньому рядку, на позиції $1",
