@@ -178,7 +178,7 @@
 	"abusefilter-edit-enabled": "همدا چاڼگر چارنول",
 	"abusefilter-edit-deleted": "د ړنگ شوي په توگه په نخښه کول",
 	"abusefilter-edit-global": "ټوليز چاڼگر",
-	"abusefilter-edit-rules": "شرطونه:",
+	"abusefilter-edit-rules": "شرطونه:<br>''([https://www.mediawiki.org/wiki/Special:MyLanguage/Extension:AbuseFilter/Rules_formatلاسوند])''",
 	"abusefilter-edit-notes": "يادښتونه:",
 	"abusefilter-edit-lastmod": "د چاڼ وروستی بدلون.",
 	"abusefilter-edit-lastmod-text": "$1 د $2 له‌خوا",
