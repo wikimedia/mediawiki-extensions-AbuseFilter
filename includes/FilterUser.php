@@ -27,6 +27,11 @@ class FilterUser {
 		return $this->getUser();
 	}
 
+	/** @internal For maintenance scripts that must only touch an existing system account. */
+	public function getExistingUserIdentity(): ?UserIdentity {
+		return User::newSystemUser( $this->getFilterUserName(), [ 'create' => false ] );
+	}
+
 	/**
 	 * Compares the given $user to see if they are the same as the FilterUser.
 	 *
