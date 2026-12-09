@@ -17,18 +17,18 @@ class AbuseFilterFilterUserTest extends MediaWikiIntegrationTestCase {
 		$name = 'AbuseFilter blocker user';
 		$ml = $this->createMock( MessageLocalizer::class );
 		$ml->method( 'msg' )->willReturn( $this->getMockMessage( $name ) );
-		$ugm = $this->getServiceContainer()->getUserGroupManager();
 		$filterUser = new FilterUser(
 			$ml,
-			$ugm,
 			$this->getServiceContainer()->getUserNameUtils(),
 			new NullLogger()
 		);
 
 		$actual = $filterUser->getUserIdentity();
 		$this->assertSame( $name, $actual->getName(), 'name' );
-		$this->assertContains( 'sysop', $ugm->getUserGroups( $actual ), 'sysop' );
-		$this->assertTrue( $filterUser->getAuthority()->isAllowed( 'block' ) );
+		$this->assertNotContains(
+			'sysop',
+			$this->getServiceContainer()->getUserGroupManager()->getUserGroups( $actual )
+		);
 	}
 
 	public function testGetUser_invalidName() {
@@ -38,12 +38,10 @@ class AbuseFilterFilterUserTest extends MediaWikiIntegrationTestCase {
 		$msg->method( 'inContentLanguage' )->willReturn( $this->getMockMessage( '' ) );
 		$msg->method( 'inLanguage' )->willReturn( $this->getMockMessage( $name ) );
 		$ml->method( 'msg' )->willReturn( $msg );
-		$ugm = $this->getServiceContainer()->getUserGroupManager();
 		$logger = new TestLogger();
 		$logger->setCollect( true );
 		$filterUser = new FilterUser(
 			$ml,
-			$ugm,
 			$this->getServiceContainer()->getUserNameUtils(),
 			$logger
 		);
@@ -63,10 +61,8 @@ class AbuseFilterFilterUserTest extends MediaWikiIntegrationTestCase {
 	public function testIsUserSameAs() {
 		$ml = $this->createMock( MessageLocalizer::class );
 		$ml->method( 'msg' )->willReturn( $this->getMockMessage( 'AbuseFilter blocker user' ) );
-		$ugm = $this->getServiceContainer()->getUserGroupManager();
 		$filterUser = new FilterUser(
 			$ml,
-			$ugm,
 			$this->getServiceContainer()->getUserNameUtils(),
 			new NullLogger()
 		);

@@ -11,12 +11,10 @@ use MediaWiki\Language\MessageLocalizer;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\User\User;
 use MediaWiki\User\UserFactory;
-use MediaWiki\User\UserGroupManager;
 
 class SchemaChangesHandler implements LoadExtensionSchemaUpdatesHook {
 	public function __construct(
 		private readonly MessageLocalizer $messageLocalizer,
-		private readonly UserGroupManager $userGroupManager,
 		private readonly UserFactory $userFactory
 	) {
 	}
@@ -30,7 +28,6 @@ class SchemaChangesHandler implements LoadExtensionSchemaUpdatesHook {
 		return new self(
 			// @todo Use a proper MessageLocalizer once available (T247127)
 			RequestContext::getMain(),
-			MediaWikiServices::getInstance()->getUserGroupManager(),
 			MediaWikiServices::getInstance()->getUserFactory()
 		);
 	}
@@ -121,10 +118,8 @@ class SchemaChangesHandler implements LoadExtensionSchemaUpdatesHook {
 		$user = $this->userFactory->newFromName( $username );
 
 		if ( $user && !$updater->updateRowExists( 'create abusefilter-blocker-user' ) ) {
-			$user = User::newSystemUser( $username, [ 'steal' => true ] );
+			User::newSystemUser( $username, [ 'steal' => true ] );
 			$updater->insertUpdateRow( 'create abusefilter-blocker-user' );
-			// Promote user so it doesn't look too crazy.
-			$this->userGroupManager->addUserToGroup( $user, 'sysop' );
 			return true;
 		}
 		return false;

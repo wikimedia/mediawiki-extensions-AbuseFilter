@@ -5,7 +5,6 @@ use MediaWiki\Installer\DatabaseUpdater;
 use MediaWiki\Language\MessageLocalizer;
 use MediaWiki\User\User;
 use MediaWiki\User\UserFactory;
-use MediaWiki\User\UserGroupManager;
 
 /**
  * @group Database
@@ -19,7 +18,6 @@ class SchemaChangesHandlerTest extends MediaWikiIntegrationTestCase {
 			SchemaChangesHandler::class,
 			new SchemaChangesHandler(
 				$this->createMock( MessageLocalizer::class ),
-				$this->createMock( UserGroupManager::class ),
 				$this->createMock( UserFactory::class )
 			)
 		);
@@ -34,7 +32,6 @@ class SchemaChangesHandlerTest extends MediaWikiIntegrationTestCase {
 		$userFactory->method( 'newFromName' )->willReturn( null );
 		$handler = new SchemaChangesHandler(
 			$invalidML,
-			$this->createNoOpMock( UserGroupManager::class ),
 			$userFactory
 		);
 		$this->assertFalse( $handler->createAbuseFilterUser( $noRowUpdater ) );
@@ -49,7 +46,6 @@ class SchemaChangesHandlerTest extends MediaWikiIntegrationTestCase {
 		$userFactory->method( 'newFromName' )->willReturn( $this->createMock( User::class ) );
 		$handler = new SchemaChangesHandler(
 			$validML,
-			$this->createNoOpMock( UserGroupManager::class ),
 			$userFactory
 		);
 		$this->assertFalse( $handler->createAbuseFilterUser( $rowExistsUpdater ) );
@@ -60,11 +56,10 @@ class SchemaChangesHandlerTest extends MediaWikiIntegrationTestCase {
 		$noRowUpdater->method( 'updateRowExists' )->willReturn( false );
 		$validML = $this->createMock( MessageLocalizer::class );
 		$validML->method( 'msg' )->with( 'abusefilter-blocker' )->willReturn( $this->getMockMessage( 'Foo' ) );
-		$ugm = $this->createMock( UserGroupManager::class );
-		$ugm->expects( $this->once() )->method( 'addUserToGroup' );
+		$noRowUpdater->expects( $this->once() )->method( 'insertUpdateRow' )->with( 'create abusefilter-blocker-user' );
 		$userFactory = $this->createMock( UserFactory::class );
 		$userFactory->method( 'newFromName' )->willReturn( $this->createMock( User::class ) );
-		$okHandler = new SchemaChangesHandler( $validML, $ugm, $userFactory );
+		$okHandler = new SchemaChangesHandler( $validML, $userFactory );
 		$this->assertTrue( $okHandler->createAbuseFilterUser( $noRowUpdater ) );
 	}
 
