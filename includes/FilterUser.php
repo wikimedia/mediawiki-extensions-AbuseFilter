@@ -5,7 +5,6 @@ namespace MediaWiki\Extension\AbuseFilter;
 use MediaWiki\Language\MessageLocalizer;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\User\User;
-use MediaWiki\User\UserGroupManager;
 use MediaWiki\User\UserIdentity;
 use MediaWiki\User\UserNameUtils;
 use Psr\Log\LoggerInterface;
@@ -15,7 +14,6 @@ class FilterUser {
 
 	public function __construct(
 		private readonly MessageLocalizer $messageLocalizer,
-		private readonly UserGroupManager $userGroupManager,
 		private readonly UserNameUtils $userNameUtils,
 		private readonly LoggerInterface $logger
 	) {
@@ -48,12 +46,6 @@ class FilterUser {
 		$user = User::newSystemUser( $this->getFilterUserName(), [ 'steal' => true ] );
 		if ( $user === null ) {
 			throw new \UnexpectedValueException( 'Failed to create AbuseFilter system user' );
-		}
-
-		// Promote user to 'sysop' so it doesn't look
-		// like an unprivileged account is blocking users
-		if ( !in_array( 'sysop', $this->userGroupManager->getUserGroups( $user ) ) ) {
-			$this->userGroupManager->addUserToGroup( $user, 'sysop' );
 		}
 
 		return $user;
