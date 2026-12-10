@@ -240,7 +240,6 @@
 	"abusefilter-edit-done-subtitle": "Filtri i redaktuar",
 	"abusefilter-edit-done": "U ruajtën [[Special:AbuseFilter/history/$1/diff/prev/$2|ndryshimet tuaja]] te [[Special:AbuseFilter/$1|filtri $3]].",
 	"abusefilter-edit-badsyntax": "Është gabim sintakse në filtrin që keni specifikuar.\nProdhimi nga analiza gramatikore ishte: <pre>$1</pre>",
-	"abusefilter-edit-restricted": "Nuk mund të redaktoni këtë filtër, sepse përmban një apo më shumë veprime të kufizuara.\nJu lutem kërko nga përdoruesi me autorizim të shtoj veprimet e kufizuara për ta bërë ndryshimin për ju.",
 	"abusefilter-edit-viewhistory": "Shiko historinë e këtij filtri",
 	"abusefilter-edit-history": "Historiku:",
 	"abusefilter-edit-check": "Kontrolloni sintaksën",

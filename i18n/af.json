@@ -174,7 +174,6 @@
 	"abusefilter-edit-main": "Filter-parameters",
 	"abusefilter-edit-done-subtitle": "Filter gewysig",
 	"abusefilter-edit-missingfields": "Die volgende velde is verpligtend en moet ingevul word: $1",
-	"abusefilter-edit-restricted": "Jy kan dit nie wysig hierdie filter, want dit bevat een of meer beperkte aksies.\nVra asseblief 'n gebruiker met die toestemming van beperkte aksies by te voeg om die verandering te maak vir jou.",
 	"abusefilter-edit-viewhistory": "Wys die filter se geskiedenis",
 	"abusefilter-edit-history": "Geskiedenis:",
 	"abusefilter-edit-check": "Kontroleer sintaks",

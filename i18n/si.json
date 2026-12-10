@@ -156,7 +156,6 @@
 	"abusefilter-edit-syntaxok": "කාරක රීති දෝෂ කිසිවක් හදුනාගත නොහැකිවිය.",
 	"abusefilter-edit-syntaxerr": "කාරක රීති දෝෂයක් හඳුනාගන්නා ලදී: $1",
 	"abusefilter-edit-notallowed": "අපයෙදුම් පෙරහන් තැනීමට හෝ සංස්කරණය කිරීමට ඔබට අවසර ලබා නොදේ",
-	"abusefilter-edit-notallowed-global": "ගෝලීය අපයෙදුම් පෙරහන් තැනීමට හෝ සංස්කරණය කිරීමට ඔබට අවසර ලබා නොදේ",
 	"abusefilter-edit-builder-select": "කර්සරය මත එක් කිරීමට අවශ්‍ය විකල්පයක් තෝරාගන්න",
 	"abusefilter-edit-builder-group-op-arithmetic": "අංකමය මෙභෙයුම් සංකේත",
 	"abusefilter-edit-builder-op-arithmetic-addition": "එකතුකිරීම (+)",

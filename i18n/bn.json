@@ -276,7 +276,6 @@
 	"abusefilter-edit-syntaxerr": "সিনট্যাক্স ত্রুটি সনাক্ত হয়েছে: $1",
 	"abusefilter-edit-warn-leave": "পৃষ্ঠাটি ত্যাগ করে আপনি এই ছাঁকনিতে করা সব পরিবর্তন হারাবেন।",
 	"abusefilter-edit-notallowed": "আপনার অপব্যবহার ছাঁকনি তৈরি বা সম্পাদনার অনুমতি নেই",
-	"abusefilter-edit-notallowed-global": "আপনার বৈশ্বিক অপব্যবহার ছাঁকনি তৈরি বা সম্পাদনার অনুমতি নেই।",
 	"abusefilter-edit-invalid-warn-message": "সতর্কীকরণ বার্তাটি খালি রাখা যাবে না।",
 	"abusefilter-edit-builder-select": "কার্সারের অবস্থানে যুক্ত করার জন্য একটি বিকল্প নির্বাচন করুন",
 	"abusefilter-edit-builder-group-op-arithmetic": "গাণিতিক অপারেটর",

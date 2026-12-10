@@ -175,7 +175,6 @@
 	"abusefilter-edit-done-subtitle": "ფილტრი გასწორებულია",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Your changes]] to [[Special:AbuseFilter/$1|filter $3]] have been saved.",
 	"abusefilter-edit-badsyntax": "მოთხოვმოლ ფილტრში აღმოჩენილია სინტაქსური შეცდომა. პარსერმა გამოგზავნა ამგვარი შეტყობინება - <pre>$1</pre>",
-	"abusefilter-edit-restricted": "თქვენ არ შეგიძლიათ არჩეული ფილტრის შესწორება რადგანაც იგი შეიცავს ერთ ან რამდენიმე შეზუდვას. გთხოვთ მიმართოთ შესაბამისი უფლებების მქონე მომხმარებელს.",
 	"abusefilter-edit-viewhistory": "ამ ფილტრის ისტორიის ჩვენაბა",
 	"abusefilter-edit-history": "ისტორია:",
 	"abusefilter-edit-check": "სინტაქსის შემოწმება",

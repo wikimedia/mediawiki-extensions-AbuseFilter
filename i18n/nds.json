@@ -135,7 +135,6 @@
 	"abusefilter-edit-done-subtitle": "Filter ännert",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Dien Ännern]] an’n [[Special:AbuseFilter/$1|Filter $3]] sünd nu spiekert.",
 	"abusefilter-edit-badsyntax": "De vun di angeven Filter hett en Syntaxfehler.\nDe Parserutgaav weer: <pre>$1</pre>",
-	"abusefilter-edit-restricted": "Du kannst dissen Filter nich ännern, dor sünd een oder mehr verbadene Akschonen in.\nFraag en Bruker, de verbadene Akschonen tofögen dröff, dat he dat för di deit.",
 	"abusefilter-edit-viewhistory": "Versionsgeschicht för’n Filter ankieken",
 	"abusefilter-edit-history": "Historie:",
 	"abusefilter-edit-check": "Syntax nakieken",

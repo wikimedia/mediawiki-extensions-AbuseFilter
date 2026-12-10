@@ -171,7 +171,6 @@
 	"abusefilter-edit-done-subtitle": "Saringan wis dibesut",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|Owahané panjenengan]] tumrap [[Special:AbuseFilter/$1|saringan $3]] wis disimpen.",
 	"abusefilter-edit-badsyntax": "Ana masalah sintaksis ing saringan kang panjenengan lebokaké.\nWeton saka parser ya iku: <pre>$1</pre>",
-	"abusefilter-edit-restricted": "Panjenengan ora bisa mbesut saringan iki amarga isiné lelakon winates cacah siji utawa luwih.\nMangga takon marang siji naraguna kang kawogan saperlu muwuhi lelakon winates lan nggawèkaké owahan kanggo panjenengan.",
 	"abusefilter-edit-viewhistory": "Deleng sujarahé saringan iki",
 	"abusefilter-edit-history": "Riwayah:",
 	"abusefilter-edit-check": "Priksa sintaks",

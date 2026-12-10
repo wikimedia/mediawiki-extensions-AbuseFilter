@@ -136,7 +136,6 @@
 	"abusefilter-edit-history": "ရာဇဝင်:",
 	"abusefilter-edit-tools": "ကိရိယာများ:",
 	"abusefilter-edit-notallowed": "အလွဲသုံးစားမှုစီစစ်စနစ်အား ဖန်တီးရန် သို့မဟုတ် ပြင်ဆင်ဆင်ရန် ခွင့်ပြုချက် မရှိပါ",
-	"abusefilter-edit-notallowed-global": "ဂလိုဘယ်အလွဲသုံးစားမှုစီစစ်စနစ်အား ဖန်တီးရန် သို့မဟုတ် ပြင်ဆင်ဆင်ရန် ခွင့်ပြုချက် မရှိပါ",
 	"abusefilter-edit-invalid-warn-message": "သတိပေးချက်မက်ဆေ့ကို ကွက်လပ်မချန်ထားရပါ။",
 	"abusefilter-edit-invalid-disallow-message": "ခွင့်မပြုမက်ဆေ့ကို ကွက်လပ်မချန်ထားရပါ။",
 	"abusefilter-edit-builder-vars-action": "ဆောင်ရွက်ချက်",

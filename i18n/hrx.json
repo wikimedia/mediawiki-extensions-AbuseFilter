@@ -145,7 +145,6 @@
 	"abusefilter-edit-syntaxerr": "Syntaxfehler gefund: $1",
 	"abusefilter-edit-bad-tags": "En orrer mehrre von der oongebne Markierunge sind net gültich.\nMarkierunge sollte koorz sin und die sollte keh Sonnerzeiche beinhalle.",
 	"abusefilter-edit-notallowed": "Es ist dir net erlaubt, Missbrauchsfilter zu erstellen orrer zu beoorbeite",
-	"abusefilter-edit-notallowed-global": "Du bist net berechticht, globale Missbrauchsfilter zu erstellen orrer zu verännre.",
 	"abusefilter-edit-notallowed-global-custom-msg": "Benutzerdefinierte Warnnachrichte werre für globale Filter net unnerstützt.",
 	"abusefilter-edit-builder-select": "Wähl en Option aus, um se am Kursor einzufüche",
 	"abusefilter-edit-builder-group-op-arithmetic": "Arithmetische Operatore",

@@ -18,7 +18,6 @@
 	"abusefilter-edit-syntaxok": "सिन्त्याक्स इरर मलूगु",
 	"abusefilter-edit-syntaxerr": "सिन्त्याक्स इरर लुतः: $1",
 	"abusefilter-edit-notallowed": "छिके एब्युज फिल्तर दयेकिगु वा सम्पादन यायेगु अधिकार मदु",
-	"abusefilter-edit-notallowed-global": "छिके ग्लोबल एब्युज फिल्तर दयेकिगु वा सम्पादन यायेगु अधिकार मदु",
 	"abusefilter-edit-builder-op-arithmetic-addition": "तनेज्या (+)",
 	"abusefilter-edit-builder-op-arithmetic-subtraction": "लिकायेज्या (-)",
 	"abusefilter-edit-builder-op-arithmetic-multiplication": "गुणन (*)",

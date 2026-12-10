@@ -165,7 +165,6 @@
 	"abusefilter-edit-done-subtitle": "Binagong pansala",
 	"abusefilter-edit-done": "Matagumpay mong naitala ang iyong mga binago sa [[Special:AbuseFilter/$1|pansalang $3]].",
 	"abusefilter-edit-badsyntax": "May isang kamalian ng palaugnayan sa loob ng tinukoy mong pansala. Ang kinalabasan mula sa banghay ay: <pre>$1</pre>",
-	"abusefilter-edit-restricted": "Hindi mo mababago ang pansalang ito, dahil naglalaman ito ng isa o mahigit pang mga pinagbabawal na mga kilos. Pakihiling sa isang tagagamit na may pahintulot na magdagdag ng pinagbabawal na mga kilos na gawin ang pagbabago para sa iyo.",
 	"abusefilter-edit-viewhistory": "Kasaysayan ng pansalang ito",
 	"abusefilter-edit-history": "Kasaysayan:",
 	"abusefilter-edit-check": "Suriin ang palaugnayan",

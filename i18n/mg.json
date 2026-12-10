@@ -95,7 +95,6 @@
 	"abusefilter-edit-tools": "Fitaovana :",
 	"abusefilter-edit-syntaxok": "Tsy nahitana hadisoana teo amin'ny rafitry ny fifehezanteny",
 	"abusefilter-edit-notallowed": "Tsy manana alalana mamorona na manova ny abuse filter ianao",
-	"abusefilter-edit-notallowed-global": "Tsy manana ny zo hanova na hamorona sivam-panararaotana ianao",
 	"abusefilter-edit-notallowed-global-custom-msg": "Ny fampitandremana manokana na ny tsy mamela hafatra dia tsy tohana ho an'ny sivana manerantany",
 	"abusefilter-edit-builder-group-op-arithmetic": "Mpamaritra aritimetika",
 	"abusefilter-edit-builder-op-arithmetic-addition": "Fanambarana ($1)",

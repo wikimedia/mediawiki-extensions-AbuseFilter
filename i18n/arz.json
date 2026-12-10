@@ -138,7 +138,6 @@
 	"abusefilter-edit-done-subtitle": "تم تعديل المرشح",
 	"abusefilter-edit-done": "[[Special:AbuseFilter/history/$1/diff/prev/$2|تغييراتك]] إلى [[Special:AbuseFilter/$1|المرشح $3]] اتعملها سييف.",
 	"abusefilter-edit-badsyntax": "هناك خطأ صياغه فى المرشح الذى حددته. الخرج من المحلل كان: <pre>$1</pre>",
-	"abusefilter-edit-restricted": "أنت لا يمكنك تعديل هذا المرشح، لأنه يحتوى على واحد أو أكثر من الأفعال المحظوره.\nمن فضلك سل مستخدما ذا سماح إضافه الأفعال المحظوره ليفعل التغيير لك.",
 	"abusefilter-edit-viewhistory": "عرض تاريخ هذا المرشح",
 	"abusefilter-edit-history": "التاريخ:",
 	"abusefilter-edit-check": "تحقق من الصياغة",
