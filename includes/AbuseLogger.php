@@ -3,13 +3,13 @@
 namespace MediaWiki\Extension\AbuseFilter;
 
 use InvalidArgumentException;
-use MediaWiki\CheckUser\Services\CheckUserInsert;
 use MediaWiki\Config\ServiceOptions;
 use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\AbuseFilter\Parser\RuleCheckerFactory;
 use MediaWiki\Extension\AbuseFilter\Variables\VariableHolder;
 use MediaWiki\Extension\AbuseFilter\Variables\VariablesBlobStore;
 use MediaWiki\Extension\AbuseFilter\Variables\VariablesManager;
+use MediaWiki\Extension\CheckUser\Services\CheckUserInsert;
 use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\Profiler\Profiler;
 use MediaWiki\Title\Title;

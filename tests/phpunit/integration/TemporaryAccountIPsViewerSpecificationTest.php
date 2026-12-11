@@ -2,9 +2,9 @@
 
 namespace MediaWiki\Extension\AbuseFilter\Tests\Integration;
 
-use MediaWiki\CheckUser\CheckUserPermissionStatus;
-use MediaWiki\CheckUser\Services\CheckUserPermissionManager;
 use MediaWiki\Extension\AbuseFilter\TemporaryAccountIPsViewerSpecification;
+use MediaWiki\Extension\CheckUser\CheckUserPermissionStatus;
+use MediaWiki\Extension\CheckUser\Services\CheckUserPermissionManager;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\Tests\User\TempUser\TempUserTestTrait;
 use MediaWikiIntegrationTestCase;

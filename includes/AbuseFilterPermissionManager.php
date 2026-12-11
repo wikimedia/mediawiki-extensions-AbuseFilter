@@ -3,11 +3,11 @@
 namespace MediaWiki\Extension\AbuseFilter;
 
 use LogicException;
-use MediaWiki\CheckUser\Services\CheckUserPermissionManager;
 use MediaWiki\Extension\AbuseFilter\Filter\AbstractFilter;
 use MediaWiki\Extension\AbuseFilter\Hooks\AbuseFilterHookRunner;
 use MediaWiki\Extension\AbuseFilter\Parser\RuleCheckerFactory;
 use MediaWiki\Extension\AbuseFilter\Variables\AbuseFilterProtectedVariablesLookup;
+use MediaWiki\Extension\CheckUser\Services\CheckUserPermissionManager;
 use MediaWiki\Logging\LogPage;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\RecentChanges\RCCacheEntry;

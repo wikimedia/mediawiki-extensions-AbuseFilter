@@ -2,10 +2,10 @@
 
 namespace MediaWiki\Extension\AbuseFilter\Hooks\Handlers;
 
-use MediaWiki\CheckUser\Hook\CheckUserInsertChangesRowHook;
-use MediaWiki\CheckUser\Hook\CheckUserInsertLogEventRowHook;
-use MediaWiki\CheckUser\Hook\CheckUserInsertPrivateEventRowHook;
 use MediaWiki\Extension\AbuseFilter\FilterUser;
+use MediaWiki\Extension\CheckUser\Hook\CheckUserInsertChangesRowHook;
+use MediaWiki\Extension\CheckUser\Hook\CheckUserInsertLogEventRowHook;
+use MediaWiki\Extension\CheckUser\Hook\CheckUserInsertPrivateEventRowHook;
 use MediaWiki\RecentChanges\RecentChange;
 use MediaWiki\User\UserIdentity;
 use MediaWiki\User\UserIdentityUtils;
