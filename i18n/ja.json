@@ -565,6 +565,7 @@
 	"abusefilter-exception-variablevariable": "setおよびset_varは、第一引数が文字列リテラルである必要があります。($1文字目)",
 	"abusefilter-exception-unknownfunction": "$1文字目に無効な関数「$2」があります。",
 	"abusefilter-exception-unusedvars": "次の変数は使用されていません。：$2",
+	"abusefilter-error-cannot-save": "以下の{{PLURAL:$2|理由}}によりあなたはこのフィルターを保存できません: $1",
 	"abusefilter-error-cannot-view": "以下の{{PLURAL:$2|理由}}によりあなたはこのフィルターの詳細を閲覧できません: $1",
 	"abusefilter-error-cannot-view-suppressed": "あなたには秘匿されたフィルターを閲覧する権限がありません。",
 	"abusefilter-error-cannot-edit-suppressed": "あなたには秘匿されたフィルターを編集する権限がありません。",

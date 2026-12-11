@@ -545,6 +545,8 @@
 	"abusefilter-exception-variablevariable": "set oraz set_var oczekują, by pierwszy argument był literałem znakowym (pozycja $1).",
 	"abusefilter-exception-unknownfunction": "$2 nie jest poprawną funkcją (na pozycji $1).",
 	"abusefilter-exception-unusedvars": "Następujące zmienne nie są używane: $2.",
+	"abusefilter-error-cannot-save": "Nie możesz zapisać tego filtra z {{PLURAL:$2|następującego powodu|następujących powodów}}: $1",
+	"abusefilter-error-cannot-view": "Nie możesz przeglądać szczegółów tego filtra z {{PLURAL:$2|następującego powodu|następujących powodów}}: $1",
 	"abusefilter-error-cannot-view-suppressed": "Nie masz uprawnień do podglądu utajnionych filtrów.",
 	"abusefilter-error-cannot-edit-suppressed": "Nie masz uprawnień do edytowania utajnionych filtrów.",
 	"abusefilter-parser-warning-match-empty-regex": "Wyrażenie regularne dopasowuje pusty ciąg znaków w linii $1",
@@ -630,6 +632,7 @@
 	"abusefilter-diff-item": "Element",
 	"abusefilter-diff-version": "Wersja z $1 autorstwa {{GENDER:$3|użytkownika|użytkowniczki}} $2",
 	"abusefilter-diff-info": "Podstawowe informacje",
+	"abusefilter-diff-rules": "Reguły filtru",
 	"abusefilter-diff-invalid": "Nie można pobrać żądanej wersji",
 	"abusefilter-diff-backhistory": "Historia filtru",
 	"abusefilter-diff-prev": "Poprzednia zmiana",
@@ -650,7 +653,7 @@
 	"blockedexternaldomainsallowlist": "Omiń listę blokowanych",
 	"abusefilter-blocked-domains-title": "Zablokowane zewnętrzne domeny",
 	"abusefilter-blocked-domains-intro": "Linki zewnętrzne pasujące do domen z tej listy zostaną zablokowane po dodaniu do strony. Domeny te zapisywane są na [[MediaWiki:BlockedExternalDomains.json]]. Próby dodania zablokowanych linków są rejestrowane w [[Special:Log/abusefilterblockeddomainhit|rejestrze]].",
-	"abusefilter-blocked-domains-allowlist-intro": "Linki do domeny (uwzględnia jej subdomeny) lub do pełnego adresu URL wymienione w [[MediaWiki:BlockedExternalDomainsAllowList.json]] będą traktowane jako wyjątki od zawartości listy zablokowanych domen oraz globalnej listy zablokowanych domen.",
+	"abusefilter-blocked-domains-allowlist-intro": "Linki do domen (uwzględnia jej subdomeny) lub do pełnych adresów URL wymienione w [[MediaWiki:BlockedExternalDomainsAllowList.json]] będą traktowane jako wyjątki od zawartości listy zablokowanych domen oraz globalnej listy zablokowanych domen.",
 	"abusefilter-blocked-domains-add-heading": "Dodaj nową domenę",
 	"abusefilter-blocked-domains-add-explanation": "Możesz tu dodać domenę do listy zablokowanych domen.",
 	"abusefilter-blocked-domains-domain": "Domena do zablokowania, np. wikipedia.org",
@@ -714,6 +717,6 @@
 	"communityconfiguration-blockeddomain-title": "Zablokowane domeny zewnętrzne",
 	"communityconfiguration-blockeddomain-description": "Lista domen zewnętrznych, do których nie można linkować.",
 	"communityconfiguration-blockeddomainallowlist-title": "Dozwolone zewnętrzne domeny",
-	"communityconfiguration-blockeddomainallowlist-description": "Lista domen zewnętrznych i adresów URL, które są wyjątkami o tych z listy zablokowanych domen zewnętrznych.",
+	"communityconfiguration-blockeddomainallowlist-description": "Lista domen zewnętrznych i adresów URL, które są wyjątkami od tych z listy zablokowanych domen zewnętrznych.",
 	"grant-access-protected-vars": "Dostęp do chronionych zmiennych w filtrach nadużyć"
 }

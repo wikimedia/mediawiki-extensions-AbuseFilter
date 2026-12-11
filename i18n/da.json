@@ -531,6 +531,7 @@
 	"abusefilter-exception-variablevariable": "`set` og `set_var` forventer, at det første argument er en strengliteral, som findes ved tegnet $1.",
 	"abusefilter-exception-unknownfunction": "$2 er ikke en gyldig funktion ved tegnet $1.",
 	"abusefilter-exception-unusedvars": "Følgende variabler bruges ikke: $2.",
+	"abusefilter-error-cannot-save": "Du kan ikke gemme dette filter af følgende {{PLURAL:$2|årsag|årsager}}: $1",
 	"abusefilter-error-cannot-view": "Du kan muligvis ikke se detaljerne for dette filter af følgende {{PLURAL:$2|årsag|årsager}}: $1",
 	"abusefilter-error-cannot-view-suppressed": "Du har ikke tilladelse til at se undertrykte filtre.",
 	"abusefilter-error-cannot-edit-suppressed": "Du har ikke rettigheder til at redigere undertrykte filtre.",

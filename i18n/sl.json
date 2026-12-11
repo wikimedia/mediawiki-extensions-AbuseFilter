@@ -505,6 +505,7 @@
 	"abusefilter-exception-variablevariable": "set in set_var pričakujeta, da bo prvi argument nizni literal, ki je pri znaku $1.",
 	"abusefilter-exception-unknownfunction": "$2 ni veljavna funkcija pri znaku $1.",
 	"abusefilter-exception-unusedvars": "Naslednje spremenljivke so neuporabljene: $2.",
+	"abusefilter-error-cannot-save": "Tega filtra ne morete shraniti iz {{PLURAL:$2|naslednjega razloga|naslednjih razlogov}}: $1",
 	"abusefilter-error-cannot-view": "Podrobnosti tega filtra ne morete videti iz {{PLURAL:$2|naslednjega razloga|naslednjih razlogov}}: $1",
 	"abusefilter-error-cannot-view-suppressed": "Nimate dovoljenja za ogled suprimiranih filtrov.",
 	"abusefilter-error-cannot-edit-suppressed": "Nimate dovoljenja za urejanje suprimiranih filtrov.",
