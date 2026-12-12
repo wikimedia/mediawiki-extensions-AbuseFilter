@@ -13,7 +13,7 @@ use MediaWiki\Extension\AbuseFilter\Filter\Flags;
 use MediaWiki\Extension\AbuseFilter\Filter\MutableFilter;
 use MediaWiki\Extension\AbuseFilter\FilterLookup;
 use MediaWiki\Extension\AbuseFilter\Special\SpecialAbuseLog;
-use MediaWiki\Extension\AbuseFilter\Tests\Integration\FilterFromSpecsTestTrait;
+use MediaWiki\Extension\AbuseFilter\Tests\Integration\ProtectedVarsTestTrait;
 use MediaWiki\Extension\AbuseFilter\Variables\VariableHolder;
 use MediaWiki\Page\PageIdentityValue;
 use MediaWiki\Permissions\Authority;
@@ -40,8 +40,8 @@ use Wikimedia\Timestamp\ConvertibleTimestamp;
  * @group Database
  */
 class SpecialAbuseLogTest extends SpecialPageTestBase {
-	use FilterFromSpecsTestTrait;
 	use MockAuthorityTrait;
+	use ProtectedVarsTestTrait;
 	use TempUserTestTrait;
 
 	private Authority $authorityCannotUseProtectedVar;
@@ -59,11 +59,7 @@ class SpecialAbuseLogTest extends SpecialPageTestBase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		// Clear the protected access hooks, as in CI other extensions (such as CheckUser) may attempt to
-		// define additional restrictions that cause the tests to fail.
-		$this->clearHooks( [
-			'AbuseFilterCanViewProtectedVariables',
-		] );
+		$this->clearProtectedVarRelatedHooks();
 
 		// Create an authority who can see private filters but not protected variables
 		$this->authorityCannotUseProtectedVar = $this->mockUserAuthorityWithPermissions(
@@ -739,11 +735,7 @@ class SpecialAbuseLogTest extends SpecialPageTestBase {
 	}
 
 	public function addDBDataOnce() {
-		// Clear the protected access hooks, as in CI other extensions (such as CheckUser) may attempt to
-		// define additional restrictions that cause the tests to fail.
-		$this->clearHooks( [
-			'AbuseFilterCanViewProtectedVariables',
-		] );
+		$this->clearProtectedVarRelatedHooks();
 
 		ConvertibleTimestamp::setFakeTime( '20240506070809' );
 		// Get a testing filter
