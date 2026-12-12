@@ -14,6 +14,7 @@ use MediaWiki\Extension\AbuseFilter\Parser\RuleCheckerFactory;
 use MediaWiki\Extension\AbuseFilter\Parser\RuleCheckerStatus;
 use MediaWiki\Extension\AbuseFilter\ProtectedVarsAccessLogger;
 use MediaWiki\Extension\AbuseFilter\Tests\Integration\AbuseFilterPermissionManagerTestTrait;
+use MediaWiki\Extension\AbuseFilter\Tests\Integration\ProtectedVarsTestTrait;
 use MediaWiki\Extension\AbuseFilter\Variables\VariableHolder;
 use MediaWiki\Json\FormatJson;
 use MediaWiki\Logging\LogEntryBase;
@@ -34,6 +35,7 @@ class CheckMatchTest extends ApiTestCase {
 	use AbuseFilterApiTestTrait;
 	use AbuseFilterPermissionManagerTestTrait;
 	use MockAuthorityTrait;
+	use ProtectedVarsTestTrait;
 
 	private static int $recentChangeId;
 
@@ -203,24 +205,6 @@ class CheckMatchTest extends ApiTestCase {
 		);
 	}
 
-	private function addCustomProtectedVariable(
-		?string $variableValue = 'custom_variable_value'
-	): void {
-		$this->setTemporaryHook( 'AbuseFilterCustomProtectedVariables', static function ( &$variables ) {
-			$variables[] = 'custom_variable';
-		} );
-		$this->setTemporaryHook( 'AbuseFilter-builder', static function ( array &$realValues ) {
-			$realValues['vars']['custom_variable'] = 'custom-variable-test';
-		} );
-		$this->setTemporaryHook(
-			'AbuseFilter-generateGenericVars',
-			static function ( VariableHolder $vars ) use ( $variableValue ) {
-				$vars->setVar( 'custom_variable', $variableValue );
-			}
-		);
-		$this->resetServices();
-	}
-
 	public function testExecuteWhenLogIdContainsProtectedVariablesUserCannotSee() {
 		// Mock the FilterLookup service to return that the filter with the ID 1 is protected.
 		$mockLookup = $this->createMock( FilterLookup::class );
@@ -235,7 +219,7 @@ class CheckMatchTest extends ApiTestCase {
 			} );
 		$this->setService( FilterLookup::SERVICE_NAME, $mockLookup );
 
-		$this->addCustomProtectedVariable();
+		$this->addCustomProtectedVariableToGenericVars();
 		$this->setTemporaryHook(
 			'AbuseFilterCanViewProtectedVariables',
 			static function ( Authority $performer, array $variables, AbuseFilterPermissionStatus $returnStatus ) {
@@ -265,7 +249,7 @@ class CheckMatchTest extends ApiTestCase {
 	}
 
 	public function testExecuteWhenProvidedTestPatternUsesProtectedVariableUserCannotSee() {
-		$this->addCustomProtectedVariable();
+		$this->addCustomProtectedVariableToGenericVars();
 		$this->setTemporaryHook(
 			'AbuseFilterCanViewProtectedVariables',
 			static function ( Authority $performer, array $variables, AbuseFilterPermissionStatus $returnStatus ) {
@@ -290,7 +274,7 @@ class CheckMatchTest extends ApiTestCase {
 	}
 
 	public function testExecuteWhenProvidedTestPatternUsesProtectedVariablesButInReadOnlyMode(): void {
-		$this->addCustomProtectedVariable();
+		$this->addCustomProtectedVariableToGenericVars();
 
 		$this->getServiceContainer()->getReadOnlyMode()->setReason( 'test' );
 
@@ -306,7 +290,7 @@ class CheckMatchTest extends ApiTestCase {
 	}
 
 	public function testExecuteWhenProvidedTestPatternUsesProtectedVariables() {
-		$this->addCustomProtectedVariable();
+		$this->addCustomProtectedVariableToGenericVars();
 		$this->setTemporaryHook(
 			'AbuseFilterCanViewProtectedVariables',
 			static function ( Authority $performer, array $variables, AbuseFilterPermissionStatus $returnStatus ) {
@@ -330,7 +314,7 @@ class CheckMatchTest extends ApiTestCase {
 	}
 
 	public function testViewExamineForRecentChangeWhenUserCanSeeRecentChange() {
-		$this->addCustomProtectedVariable();
+		$this->addCustomProtectedVariableToGenericVars();
 
 		[ $result ] = $this->doApiRequest(
 			[
@@ -366,7 +350,7 @@ class CheckMatchTest extends ApiTestCase {
 	}
 
 	public function testViewExamineForProtectedVariableWhenValueIsNull() {
-		$this->addCustomProtectedVariable( null );
+		$this->addCustomProtectedVariableToGenericVars( null );
 
 		[ $result ] = $this->doApiRequest(
 			[
@@ -391,25 +375,6 @@ class CheckMatchTest extends ApiTestCase {
 			->assertEmptyResult();
 
 		$this->dropProtectedVarAccessLogs();
-	}
-
-	/**
-	 * Drops the 'view-protected-var-value' logs from the 'logging' table.
-	 *
-	 * This is needed because in {@link self::addDBDataOnce} we added rows to the 'logging' table and so the table is
-	 * not reset between tests.
-	 *
-	 * @return void
-	 */
-	private function dropProtectedVarAccessLogs(): void {
-		$this->getDb()->newDeleteQueryBuilder()
-			->deleteFrom( 'logging' )
-			->where( [
-				'log_action' => 'view-protected-var-value',
-				'log_type' => ProtectedVarsAccessLogger::LOG_TYPE,
-			] )
-			->caller( __METHOD__ )
-			->execute();
 	}
 
 	public function addDBDataOnce() {

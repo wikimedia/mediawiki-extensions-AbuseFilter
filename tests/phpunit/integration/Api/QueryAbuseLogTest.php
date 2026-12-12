@@ -9,7 +9,7 @@ use MediaWiki\Extension\AbuseFilter\Filter\Flags;
 use MediaWiki\Extension\AbuseFilter\Filter\MutableFilter;
 use MediaWiki\Extension\AbuseFilter\FilterLookup;
 use MediaWiki\Extension\AbuseFilter\ProtectedVarsAccessLogger;
-use MediaWiki\Extension\AbuseFilter\Tests\Integration\FilterFromSpecsTestTrait;
+use MediaWiki\Extension\AbuseFilter\Tests\Integration\ProtectedVarsTestTrait;
 use MediaWiki\Extension\AbuseFilter\Variables\VariableHolder;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\Permissions\SimpleAuthority;
@@ -33,7 +33,7 @@ use Wikimedia\IPUtils;
  */
 class QueryAbuseLogTest extends ApiTestCase {
 	use MockAuthorityTrait;
-	use FilterFromSpecsTestTrait;
+	use ProtectedVarsTestTrait;
 
 	private const FILTER_NAME_1_2_3_4 =
 		'Filter with protected variables for 1.2.3.4';
@@ -55,12 +55,7 @@ class QueryAbuseLogTest extends ApiTestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		// Clear the protected access hooks, as in CI other extensions (such as CheckUser) may attempt to
-		// define additional restrictions or alter logging that cause the tests to fail.
-		$this->clearHooks( [
-			'AbuseFilterCanViewProtectedVariables',
-			'AbuseFilterLogProtectedVariableValueAccess',
-		] );
+		$this->clearProtectedVarRelatedHooks();
 
 		$this->authorityCannotViewProtectedVar = $this->mockUserAuthorityWithPermissions(
 			self::$userIdentity,
