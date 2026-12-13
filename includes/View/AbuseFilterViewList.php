@@ -242,9 +242,8 @@ class AbuseFilterViewList extends AbuseFilterView {
 		}
 
 		if ( $centralDB !== null && !$dbIsCentral && $scope === 'global' ) {
-			// TODO: remove the circular dependency
 			$pager = new GlobalAbuseFilterPager(
-				$this,
+				$this->getContext(),
 				$this->linkRenderer,
 				$this->afPermManager,
 				$this->specsFormatter,
@@ -254,7 +253,7 @@ class AbuseFilterViewList extends AbuseFilterView {
 			);
 		} else {
 			$pager = new AbuseFilterPager(
-				$this,
+				$this->getContext(),
 				$this->linkRenderer,
 				$this->linkBatchFactory,
 				$this->afPermManager,

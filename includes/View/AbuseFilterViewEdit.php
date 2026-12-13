@@ -15,6 +15,7 @@ use MediaWiki\Extension\AbuseFilter\FilterImporter;
 use MediaWiki\Extension\AbuseFilter\FilterLookup;
 use MediaWiki\Extension\AbuseFilter\FilterProfiler;
 use MediaWiki\Extension\AbuseFilter\FilterStore;
+use MediaWiki\Extension\AbuseFilter\FilterUtils;
 use MediaWiki\Extension\AbuseFilter\InvalidImportDataException;
 use MediaWiki\Extension\AbuseFilter\Permissions\FilterAccessManager;
 use MediaWiki\Extension\AbuseFilter\SpecsFormatter;
@@ -573,16 +574,19 @@ class AbuseFilterViewEdit extends AbuseFilterView {
 				new OOUI\LabelWidget( [
 					'label' => new OOUI\HtmlSnippet( $this->msg( 'abusefilter-edit-lastmod-text' )
 						->rawParams(
-							$this->getLinkToLatestDiff(
+							FilterUtils::getLinkToLatestDiff(
+								$this->linkRenderer,
 								$filter,
 								$lang->userTimeAndDate( $filterObj->getTimestamp(), $user )
 							),
 							$userLink,
-							$this->getLinkToLatestDiff(
+							FilterUtils::getLinkToLatestDiff(
+								$this->linkRenderer,
 								$filter,
 								$lang->userDate( $filterObj->getTimestamp(), $user )
 							),
-							$this->getLinkToLatestDiff(
+							FilterUtils::getLinkToLatestDiff(
+								$this->linkRenderer,
 								$filter,
 								$lang->userTime( $filterObj->getTimestamp(), $user )
 							)

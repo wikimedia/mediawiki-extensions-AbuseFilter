@@ -2,12 +2,12 @@
 
 namespace MediaWiki\Extension\AbuseFilter\Pager;
 
+use MediaWiki\Context\IContextSource;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionManager;
 use MediaWiki\Extension\AbuseFilter\Filter\Flags;
 use MediaWiki\Extension\AbuseFilter\FilterLookup;
 use MediaWiki\Extension\AbuseFilter\FilterUtils;
 use MediaWiki\Extension\AbuseFilter\SpecsFormatter;
-use MediaWiki\Extension\AbuseFilter\View\AbuseFilterViewList;
 use MediaWiki\Linker\Linker;
 use MediaWiki\Linker\LinkRenderer;
 use MediaWiki\Page\LinkBatchFactory;
@@ -44,7 +44,7 @@ class AbuseFilterPager extends TablePager {
 	private array $highlightedPatterns = [];
 
 	public function __construct(
-		private readonly AbuseFilterViewList $page,
+		IContextSource $context,
 		LinkRenderer $linkRenderer,
 		private readonly ?LinkBatchFactory $linkBatchFactory,
 		private readonly AbuseFilterPermissionManager $afPermManager,
@@ -53,7 +53,7 @@ class AbuseFilterPager extends TablePager {
 		private array $conds,
 		private readonly ?PatternMatcher $patternMatcher = null,
 	) {
-		parent::__construct( $page->getContext(), $linkRenderer );
+		parent::__construct( $context, $linkRenderer );
 	}
 
 	/**
@@ -295,17 +295,20 @@ class AbuseFilterPager extends TablePager {
 
 				return $this->msg( 'abusefilter-edit-lastmod-text' )
 					->rawParams(
-						$this->page->getLinkToLatestDiff(
-							$row->af_id,
+						FilterUtils::getLinkToLatestDiff(
+							$linkRenderer,
+							(int)$row->af_id,
 							$lang->userTimeAndDate( $value, $user )
 						),
 						$userLink,
-						$this->page->getLinkToLatestDiff(
-							$row->af_id,
+						FilterUtils::getLinkToLatestDiff(
+							$linkRenderer,
+							(int)$row->af_id,
 							$lang->userDate( $value, $user )
 						),
-						$this->page->getLinkToLatestDiff(
-							$row->af_id,
+						FilterUtils::getLinkToLatestDiff(
+							$linkRenderer,
+							(int)$row->af_id,
 							$lang->userTime( $value, $user )
 						)
 					)->params(

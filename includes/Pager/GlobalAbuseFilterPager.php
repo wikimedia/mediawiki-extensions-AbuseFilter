@@ -2,12 +2,12 @@
 
 namespace MediaWiki\Extension\AbuseFilter\Pager;
 
+use MediaWiki\Context\IContextSource;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionManager;
 use MediaWiki\Extension\AbuseFilter\CentralDBManager;
 use MediaWiki\Extension\AbuseFilter\FilterLookup;
 use MediaWiki\Extension\AbuseFilter\FilterUtils;
 use MediaWiki\Extension\AbuseFilter\SpecsFormatter;
-use MediaWiki\Extension\AbuseFilter\View\AbuseFilterViewList;
 use MediaWiki\Linker\LinkRenderer;
 
 /**
@@ -16,7 +16,7 @@ use MediaWiki\Linker\LinkRenderer;
 class GlobalAbuseFilterPager extends AbuseFilterPager {
 
 	public function __construct(
-		AbuseFilterViewList $page,
+		IContextSource $context,
 		LinkRenderer $linkRenderer,
 		AbuseFilterPermissionManager $afPermManager,
 		SpecsFormatter $specsFormatter,
@@ -26,7 +26,7 @@ class GlobalAbuseFilterPager extends AbuseFilterPager {
 	) {
 		// Set database before parent constructor to avoid setting it there
 		$this->mDb = $centralDBManager->getReplicaDatabase();
-		parent::__construct( $page, $linkRenderer, null, $afPermManager, $specsFormatter, $filterLookup, $conds );
+		parent::__construct( $context, $linkRenderer, null, $afPermManager, $specsFormatter, $filterLookup, $conds );
 	}
 
 	/**
