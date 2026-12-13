@@ -7,6 +7,7 @@ use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionManager;
 use MediaWiki\Extension\AbuseFilter\CentralDBManager;
 use MediaWiki\Extension\AbuseFilter\FilterLookup;
 use MediaWiki\Extension\AbuseFilter\FilterUtils;
+use MediaWiki\Extension\AbuseFilter\Permissions\FilterAccessManager;
 use MediaWiki\Extension\AbuseFilter\SpecsFormatter;
 use MediaWiki\Linker\LinkRenderer;
 
@@ -22,11 +23,14 @@ class GlobalAbuseFilterPager extends AbuseFilterPager {
 		SpecsFormatter $specsFormatter,
 		CentralDBManager $centralDBManager,
 		FilterLookup $filterLookup,
+		FilterAccessManager $filterAccessManager,
 		array $conds
 	) {
 		// Set database before parent constructor to avoid setting it there
 		$this->mDb = $centralDBManager->getReplicaDatabase();
-		parent::__construct( $context, $linkRenderer, null, $afPermManager, $specsFormatter, $filterLookup, $conds );
+		parent::__construct(
+			$context, $linkRenderer, null, $afPermManager, $specsFormatter, $filterLookup, $filterAccessManager, $conds
+		);
 	}
 
 	/**

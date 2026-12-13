@@ -71,6 +71,7 @@ class SpecialAbuseFilter extends AbuseFilterSpecialPage {
 			ServiceNames::SpecsFormatter,
 			ServiceNames::CentralDBManager,
 			ServiceNames::FilterLookup,
+			ServiceNames::FilterAccessManager,
 		],
 		AbuseFilterViewRevert::class => [
 			'DBLoadBalancerFactory',

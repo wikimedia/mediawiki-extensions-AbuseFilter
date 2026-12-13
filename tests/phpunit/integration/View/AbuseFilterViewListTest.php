@@ -4,6 +4,7 @@ namespace MediaWiki\Extension\AbuseFilter\Tests\Integration\View;
 
 use AbuseFilterAuthorityTrait;
 use MediaWiki\Context\RequestContext;
+use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionStatus as AFPermissionStatus;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterServices;
 use MediaWiki\Extension\AbuseFilter\Filter\Flags;
 use MediaWiki\Extension\AbuseFilter\Filter\MutableFilter;
@@ -500,11 +501,11 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 				performer: $performer
 			);
 
-			$anchors = DOMCompat::querySelectorAll( DOMUtils::parseHTML( $html ), '.TablePager_col_af_id > a' );
+			$idCells = DOMCompat::querySelectorAll( DOMUtils::parseHTML( $html ), '.TablePager_col_af_id' );
 			$actualOrder = [];
 
-			foreach ( $anchors as $anchor ) {
-				$actualOrder[] = (int)trim( $anchor->textContent );
+			foreach ( $idCells as $cell ) {
+				$actualOrder[] = (int)trim( $cell->textContent );
 			}
 
 			$this->assertSame(
@@ -709,4 +710,104 @@ class AbuseFilterViewListTest extends SpecialPageTestBase {
 		);
 	}
 
+	/**
+	 * @dataProvider provideShowListLinksOnlyViewableFilters
+	 * @param callable():Authority $getAuthority
+	 * @param int[] $linkedIds
+	 */
+	public function testShowListLinksOnlyViewableFilters( callable $getAuthority, array $linkedIds ): void {
+		[ $html ] = $this->executeSpecialPage( performer: $getAuthority() );
+
+		$rows = DOMCompat::querySelectorAll( DOMUtils::parseHTML( $html ), '.mw-datatable tbody tr' );
+		$this->assertCount( 4, $rows, 'All filters should be listed' );
+
+		foreach ( $rows as $row ) {
+			$id = (int)trim( DOMCompat::querySelector( $row, '.TablePager_col_af_id' )->textContent );
+			$isLinked = in_array( $id, $linkedIds, true );
+
+			$this->assertCount(
+				$isLinked ? 1 : 0,
+				DOMCompat::querySelectorAll( $row, '.TablePager_col_af_id a' ),
+				"Unexpected ID link for filter $id"
+			);
+			$this->assertCount(
+				$isLinked ? 1 : 0,
+				DOMCompat::querySelectorAll( $row, '.TablePager_col_af_public_comments a' ),
+				"Unexpected description link for filter $id"
+			);
+			// The qqx message shows all three date parameters
+			$this->assertCount(
+				$isLinked ? 3 : 0,
+				DOMCompat::querySelectorAll(
+					$row,
+					".TablePager_col_af_timestamp a[href*=\"AbuseFilter/history/$id/diff/prev/cur\"]"
+				),
+				"Unexpected diff links for filter $id"
+			);
+		}
+	}
+
+	public static function provideShowListLinksOnlyViewableFilters(): array {
+		return [
+			'public filters only' => [
+				'getAuthority' => static fn () => self::$authorityCanViewPublic,
+				'linkedIds' => [ 2 ],
+			],
+			'can view private filters' => [
+				'getAuthority' => static fn () => self::$authorityCanViewPrivate,
+				'linkedIds' => [ 2, 3 ],
+			],
+			'can access protected variables' => [
+				'getAuthority' => static fn () => self::$authorityCanViewProtected,
+				'linkedIds' => [ 1, 2 ],
+			],
+			'can view suppressed filters' => [
+				'getAuthority' => static fn () => self::$authorityCanViewSuppressed,
+				'linkedIds' => [ 2, 4 ],
+			],
+			'can view everything' => [
+				'getAuthority' => static fn () => self::$authorityCanViewAll,
+				'linkedIds' => [ 1, 2, 3, 4 ],
+			],
+		];
+	}
+
+	public function testShowListDoesNotLinkProtectedFilterWhenHookDenies(): void {
+		$this->setTemporaryHook(
+			'AbuseFilterCanViewProtectedVariables',
+			static function ( Authority $performer, array $variables, AFPermissionStatus $status ): void {
+				$status->fatal( 'hook-denied' );
+			}
+		);
+
+		[ $html ] = $this->executeSpecialPage( performer: self::$authorityCanViewAll );
+
+		$protectedFilterRow = null;
+		foreach (
+			DOMCompat::querySelectorAll( DOMUtils::parseHTML( $html ), '.mw-datatable tbody tr' ) as $row
+		) {
+			$id = (int)trim( DOMCompat::querySelector( $row, '.TablePager_col_af_id' )->textContent );
+			if ( $id === 1 ) {
+				$protectedFilterRow = $row;
+				break;
+			}
+		}
+		$this->assertNotNull( $protectedFilterRow, 'Protected filter #1 was not found' );
+
+		$this->assertNull(
+			DOMCompat::querySelector( $protectedFilterRow, '.TablePager_col_af_id a' ),
+			'Unexpected ID link for the protected filter #1'
+		);
+		$this->assertNull(
+			DOMCompat::querySelector( $protectedFilterRow, '.TablePager_col_af_public_comments a' ),
+			'Unexpected description link for the protected filter #1'
+		);
+		$this->assertNull(
+			DOMCompat::querySelector(
+				$protectedFilterRow,
+				'.TablePager_col_af_timestamp a[href*="AbuseFilter/history/1/diff/prev/cur"]'
+			),
+			'Unexpected diff links for the protected filter #1'
+		);
+	}
 }

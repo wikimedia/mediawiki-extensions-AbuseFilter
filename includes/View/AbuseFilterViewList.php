@@ -12,6 +12,7 @@ use MediaWiki\Extension\AbuseFilter\Pager\AbuseFilterPager;
 use MediaWiki\Extension\AbuseFilter\Pager\GlobalAbuseFilterPager;
 use MediaWiki\Extension\AbuseFilter\Pager\PatternMatcher;
 use MediaWiki\Extension\AbuseFilter\Pager\SearchMode;
+use MediaWiki\Extension\AbuseFilter\Permissions\FilterAccessManager;
 use MediaWiki\Extension\AbuseFilter\SpecsFormatter;
 use MediaWiki\Html\Html;
 use MediaWiki\HTMLForm\HTMLForm;
@@ -34,6 +35,7 @@ class AbuseFilterViewList extends AbuseFilterView {
 		private readonly SpecsFormatter $specsFormatter,
 		private readonly CentralDBManager $centralDBManager,
 		private readonly FilterLookup $filterLookup,
+		private readonly FilterAccessManager $filterAccessManager,
 		IContextSource $context,
 		LinkRenderer $linkRenderer,
 		string $basePageName,
@@ -249,6 +251,7 @@ class AbuseFilterViewList extends AbuseFilterView {
 				$this->specsFormatter,
 				$this->centralDBManager,
 				$this->filterLookup,
+				$this->filterAccessManager,
 				$conds
 			);
 		} else {
@@ -259,6 +262,7 @@ class AbuseFilterViewList extends AbuseFilterView {
 				$this->afPermManager,
 				$this->specsFormatter,
 				$this->filterLookup,
+				$this->filterAccessManager,
 				$conds,
 				$patternMatcher,
 			);

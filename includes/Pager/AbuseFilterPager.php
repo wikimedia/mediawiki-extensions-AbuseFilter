@@ -4,9 +4,11 @@ namespace MediaWiki\Extension\AbuseFilter\Pager;
 
 use MediaWiki\Context\IContextSource;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionManager;
+use MediaWiki\Extension\AbuseFilter\Filter\ExistingFilter;
 use MediaWiki\Extension\AbuseFilter\Filter\Flags;
 use MediaWiki\Extension\AbuseFilter\FilterLookup;
 use MediaWiki\Extension\AbuseFilter\FilterUtils;
+use MediaWiki\Extension\AbuseFilter\Permissions\FilterAccessManager;
 use MediaWiki\Extension\AbuseFilter\SpecsFormatter;
 use MediaWiki\Linker\Linker;
 use MediaWiki\Linker\LinkRenderer;
@@ -38,6 +40,16 @@ class AbuseFilterPager extends TablePager {
 	];
 
 	/**
+	 * Filter objects built from result rows, keyed by filter ID
+	 * @var array<int,ExistingFilter>
+	 */
+	private array $filterCache = [];
+	/**
+	 * Whether the context authority can view each filter, keyed by filter ID
+	 * @var array<int,bool>
+	 */
+	private array $canViewCache = [];
+	/**
 	 * Mapping from filter IDs to highlighted patterns
 	 * @var array<int,string>
 	 */
@@ -50,6 +62,7 @@ class AbuseFilterPager extends TablePager {
 		private readonly AbuseFilterPermissionManager $afPermManager,
 		protected readonly SpecsFormatter $specsFormatter,
 		private readonly FilterLookup $filterLookup,
+		private readonly FilterAccessManager $filterAccessManager,
 		private array $conds,
 		private readonly ?PatternMatcher $patternMatcher = null,
 	) {
@@ -137,8 +150,7 @@ class AbuseFilterPager extends TablePager {
 				break;
 			}
 
-			// We don't need the actual $actions here.
-			$filter = $this->filterLookup->filterFromRow( $row, [] );
+			$filter = $this->filterFromRow( $row );
 
 			// Exclude filters from the search result which include variables the user cannot see to avoid
 			// exposing the pattern when the user cannot see the filter.
@@ -215,17 +227,16 @@ class AbuseFilterPager extends TablePager {
 
 		switch ( $name ) {
 			case 'af_id':
-				return $linkRenderer->makeLink(
-					SpecialPage::getTitleFor( 'AbuseFilter', $value ),
-					$lang->formatNum( intval( $value ) )
-				);
+				$text = $lang->formatNum( intval( $value ) );
+				return $this->canViewFilterRow( $row )
+					? $linkRenderer->makeLink( SpecialPage::getTitleFor( 'AbuseFilter', $value ), $text )
+					: $text;
 			case 'af_pattern':
 				return $this->highlightedPatterns[$row->af_id];
 			case 'af_public_comments':
-				return $linkRenderer->makeLink(
-					SpecialPage::getTitleFor( 'AbuseFilter', $row->af_id ),
-					$value
-				);
+				return $this->canViewFilterRow( $row )
+					? $linkRenderer->makeLink( SpecialPage::getTitleFor( 'AbuseFilter', $row->af_id ), $value )
+					: htmlspecialchars( $value );
 			case 'af_actions':
 				$actions = explode( ',', $value );
 				$displayActions = [];
@@ -267,8 +278,7 @@ class AbuseFilterPager extends TablePager {
 				}
 				return $lang->commaList( $flagMsgs );
 			case 'af_hit_count':
-				// We don't need the actual $actions here.
-				$filter = $this->filterLookup->filterFromRow( $row, [] );
+				$filter = $this->filterFromRow( $row );
 				if ( $this->afPermManager->canSeeLogDetailsForFilter( $this->getAuthority(), $filter ) ) {
 					$count_display = $this->msg( 'abusefilter-hitcount' )
 						->numParams( $value )->text();
@@ -284,41 +294,47 @@ class AbuseFilterPager extends TablePager {
 				return $link;
 			case 'af_timestamp':
 				$userLink =
-					Linker::userLink(
-						$row->af_user ?? 0,
-						$row->af_user_text
+					$linkRenderer->makeUserLink(
+						new UserIdentityValue( $row->af_user ?? 0, $row->af_user_text ),
+						$this->getContext(),
 					) .
 					Linker::userToolLinks(
 						$row->af_user ?? 0,
 						$row->af_user_text
 					);
-
 				return $this->msg( 'abusefilter-edit-lastmod-text' )
 					->rawParams(
-						FilterUtils::getLinkToLatestDiff(
-							$linkRenderer,
-							(int)$row->af_id,
-							$lang->userTimeAndDate( $value, $user )
-						),
+						$this->formatLatestDiffText( $row, $lang->userTimeAndDate( $value, $user ) ),
 						$userLink,
-						FilterUtils::getLinkToLatestDiff(
-							$linkRenderer,
-							(int)$row->af_id,
-							$lang->userDate( $value, $user )
-						),
-						FilterUtils::getLinkToLatestDiff(
-							$linkRenderer,
-							(int)$row->af_id,
-							$lang->userTime( $value, $user )
-						)
+						$this->formatLatestDiffText( $row, $lang->userDate( $value, $user ) ),
+						$this->formatLatestDiffText( $row, $lang->userTime( $value, $user ) ),
 					)->params(
-						wfEscapeWikiText( $row->af_user_text )
+						wfEscapeWikiText( $row->af_user_text ),
 					)->parse();
 			case 'af_group':
 				return $this->specsFormatter->nameGroup( $value );
 			default:
 				throw new UnexpectedValueException( "Unknown row type $name!" );
 		}
+	}
+
+	private function filterFromRow( stdClass $row ): ExistingFilter {
+		// We don't need the actual $actions here
+		$this->filterCache[$row->af_id] ??= $this->filterLookup->filterFromRow( $row, [] );
+		return $this->filterCache[$row->af_id];
+	}
+
+	private function canViewFilterRow( stdClass $row ): bool {
+		$this->canViewCache[$row->af_id] ??= $this->filterAccessManager->canView(
+			$this->getAuthority(), $this->filterFromRow( $row )
+		);
+		return $this->canViewCache[$row->af_id];
+	}
+
+	private function formatLatestDiffText( stdClass $row, string $text ): string {
+		return $this->canViewFilterRow( $row )
+			? FilterUtils::getLinkToLatestDiff( $this->getLinkRenderer(), (int)$row->af_id, $text )
+			: htmlspecialchars( $text );
 	}
 
 	/**
