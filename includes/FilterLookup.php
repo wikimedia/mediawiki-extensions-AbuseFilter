@@ -243,29 +243,35 @@ class FilterLookup implements IDBAccessObject {
 	 * Get an old version of the given (local) filter, with its actions
 	 *
 	 * @param int $version Unique identifier of the version
+	 * @param int $filter
 	 * @param int $flags
 	 * @return HistoryFilter
 	 * @throws FilterVersionNotFoundException if the version doesn't exist
 	 */
 	public function getFilterVersion(
 		int $version,
+		int $filter,
 		int $flags = IDBAccessObject::READ_NORMAL
 	): HistoryFilter {
-		if ( $flags !== IDBAccessObject::READ_NORMAL || !isset( $this->historyCache[$version] ) ) {
+		$cacheKey = "$version|$filter";
+		if ( $flags !== IDBAccessObject::READ_NORMAL || !isset( $this->historyCache[$cacheKey] ) ) {
 			$dbr = ( $flags & IDBAccessObject::READ_LATEST )
 				? $this->connectionProvider->getPrimaryDatabase()
 				: $this->connectionProvider->getReplicaDatabase();
 			$row = $this->getAbuseFilterHistoryQueryBuilder( $dbr )
-				->where( [ 'afh_id' => $version ] )
+				->where( [
+					'afh_id' => $version,
+					'afh_filter' => $filter,
+				] )
 				->recency( $flags )
 				->caller( __METHOD__ )->fetchRow();
 			if ( !$row ) {
 				throw new FilterVersionNotFoundException( $version );
 			}
-			$this->historyCache[$version] = $this->filterFromHistoryRow( $row );
+			$this->historyCache[$cacheKey] = $this->filterFromHistoryRow( $row );
 		}
 
-		return $this->historyCache[$version];
+		return $this->historyCache[$cacheKey];
 	}
 
 	/**

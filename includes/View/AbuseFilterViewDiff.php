@@ -23,25 +23,25 @@ use Wikimedia\Diff\Diff;
 
 class AbuseFilterViewDiff extends AbuseFilterView {
 	/**
-	 * @var HistoryFilter|null The old version of the filter
+	 * The old version of the filter
 	 */
-	public $oldVersion;
+	private HistoryFilter $oldVersion;
 	/**
-	 * @var HistoryFilter|null The new version of the filter
+	 * The new version of the filter
 	 */
-	public $newVersion;
+	private HistoryFilter $newVersion;
 	/**
-	 * @var int|null The history ID of the next version, if any
+	 * The history ID of the next version, if any
 	 */
-	public $nextHistoryId;
+	private ?int $nextHistoryId;
 	/**
 	 * @var (HistoryFilter|null)[] Versions loaded by ::loadSpec, keyed by spec
 	 */
 	private array $specCache = [];
 	/**
-	 * @var int|null The ID of the filter
+	 * The ID of the filter
 	 */
-	private $filter;
+	private int $filter;
 
 	public function __construct(
 		AbuseFilterPermissionManager $afPermManager,
@@ -60,83 +60,100 @@ class AbuseFilterViewDiff extends AbuseFilterView {
 	/**
 	 * Shows the page
 	 */
-	public function show() {
-		$show = $this->loadData();
+	public function show(): void {
+		if ( !$this->loadFilter() ) {
+			return;
+		}
+		$showDiff = $this->loadData();
+
 		$out = $this->getOutput();
 		$out->enableOOUI();
 		$out->addModuleStyles( [ 'oojs-ui.styles.icons-movement' ] );
 
 		$links = [];
-		if ( $this->filter ) {
-			$links['abusefilter-history-backedit'] = $this->getTitle( $this->filter )->getFullURL();
-			$links['abusefilter-diff-backhistory'] = $this->getTitle( "history/$this->filter" )->getFullURL();
-		}
-
-		foreach ( $links as $msg => $href ) {
-			$links[$msg] = new OOUI\ButtonWidget( [
+		foreach ( [
+			'abusefilter-history-backedit' => $this->getTitle( $this->filter ),
+			'abusefilter-diff-backhistory' => $this->getTitle( "history/$this->filter" ),
+		] as $msg => $title ) {
+			$links[] = new OOUI\ButtonWidget( [
 				'label' => $this->msg( $msg )->text(),
-				'href' => $href
+				'href' => $title->getFullURL(),
 			] );
 		}
 
-		$backlinks = (string)new OOUI\HorizontalLayout( [ 'items' => array_values( $links ) ] );
+		$backlinks = (string)new OOUI\HorizontalLayout( [ 'items' => $links ] );
 		$out->addHTML( $backlinks );
 
-		if ( $show ) {
-			$out->addHTML( $this->formatDiff() );
-			// Next and previous change links
-			$buttons = [];
-			$oldHistoryID = $this->oldVersion->getHistoryID();
-			if ( $this->filterLookup->getFirstFilterVersionID( $this->filter ) !== $oldHistoryID ) {
-				// Create a "previous change" link if this isn't the first change of the given filter
-				$href = $this->getTitle( "history/$this->filter/diff/prev/$oldHistoryID" )->getFullURL();
-				$buttons[] = new OOUI\ButtonWidget( [
-					'label' => $this->msg( 'abusefilter-diff-prev' )->text(),
-					'href' => $href,
-					'icon' => 'previous'
-				] );
-			}
+		if ( !$showDiff ) {
+			return;
+		}
+		$out->addHTML( $this->formatDiff() );
 
-			if ( $this->nextHistoryId !== null ) {
-				// Create a "next change" link if this isn't the last change of the given filter
-				$href = $this->getTitle( "history/$this->filter/diff/prev/$this->nextHistoryId" )->getFullURL();
-				$buttons[] = new OOUI\ButtonWidget( [
-					'label' => $this->msg( 'abusefilter-diff-next' )->text(),
-					'href' => $href,
-					'icon' => 'next'
-				] );
-			}
+		// Next and previous change links
+		$buttons = [];
+		$oldHistoryID = $this->oldVersion->getHistoryID();
+		if ( $this->filterLookup->getFirstFilterVersionID( $this->filter ) !== $oldHistoryID ) {
+			// Create a "previous change" link if this isn't the first change of the given filter
+			$href = $this->getTitle( "history/$this->filter/diff/prev/$oldHistoryID" )->getFullURL();
+			$buttons[] = new OOUI\ButtonWidget( [
+				'label' => $this->msg( 'abusefilter-diff-prev' )->text(),
+				'href' => $href,
+				'icon' => 'previous'
+			] );
+		}
 
-			if ( count( $buttons ) > 0 ) {
-				$buttons = new OOUI\HorizontalLayout( [
-					'items' => $buttons,
-					'classes' => [ 'mw-abusefilter-history-buttons' ]
-				] );
-				$out->addHTML( (string)$buttons );
-			}
+		if ( $this->nextHistoryId !== null ) {
+			// Create a "next change" link if this isn't the last change of the given filter
+			$href = $this->getTitle( "history/$this->filter/diff/prev/$this->nextHistoryId" )->getFullURL();
+			$buttons[] = new OOUI\ButtonWidget( [
+				'label' => $this->msg( 'abusefilter-diff-next' )->text(),
+				'href' => $href,
+				'icon' => 'next'
+			] );
+		}
+
+		if ( count( $buttons ) > 0 ) {
+			$buttons = new OOUI\HorizontalLayout( [
+				'items' => $buttons,
+				'classes' => [ 'mw-abusefilter-history-buttons' ]
+			] );
+			$out->addHTML( (string)$buttons );
 		}
 	}
 
-	/**
-	 * @return bool
-	 */
-	public function loadData() {
+	private function loadFilter(): bool {
+		$filter = $this->mParams[1];
+		if ( !ctype_digit( $filter ) || (int)$filter <= 0 ) {
+			$this->showUnrecoverableError(
+				$this->msg( 'abusefilter-error-invalid-filter' )->plaintextParams( $filter )
+			);
+			return false;
+		}
+		$this->filter = $filter = (int)$filter;
+
+		try {
+			$this->filterLookup->getFilter( $filter, false );
+		} catch ( FilterNotFoundException ) {
+			$this->showUnrecoverableError(
+				$this->msg( 'abusefilter-error-nonexisting-filter' )->numParams( $filter )
+			);
+			return false;
+		}
+		return true;
+	}
+
+	private function loadData(): bool {
 		$oldSpec = $this->mParams[3];
 		$newSpec = $this->mParams[4];
+		$oldVersion = $this->loadSpec( $oldSpec, $newSpec );
+		$newVersion = $this->loadSpec( $newSpec, $oldSpec );
 
-		if ( !is_numeric( $this->mParams[1] ) ) {
+		if ( $oldVersion === null || $newVersion === null ) {
 			$this->getOutput()->addWikiMsg( 'abusefilter-diff-invalid' );
 			return false;
 		}
-		$this->filter = (int)$this->mParams[1];
-
-		$this->oldVersion = $this->loadSpec( $oldSpec, $newSpec );
-		$this->newVersion = $this->loadSpec( $newSpec, $oldSpec );
-
-		if ( $this->oldVersion === null || $this->newVersion === null ) {
-			$this->getOutput()->addWikiMsg( 'abusefilter-diff-invalid' );
-			return false;
-		}
+		$this->oldVersion = $oldVersion;
+		$this->newVersion = $newVersion;
 
 		foreach ( [
 			// XXX: Copy to MutableFilter so that ::canViewStatus doesn't also check the
@@ -166,12 +183,7 @@ class AbuseFilterViewDiff extends AbuseFilterView {
 		return true;
 	}
 
-	/**
-	 * @param string $spec
-	 * @param string $otherSpec
-	 * @return HistoryFilter|null
-	 */
-	public function loadSpec( $spec, $otherSpec ): ?HistoryFilter {
+	private function loadSpec( string $spec, string $otherSpec ): ?HistoryFilter {
 		static $dependentSpecs = [ 'prev', 'next' ];
 
 		if ( isset( $this->specCache[$spec] ) ) {
@@ -179,7 +191,7 @@ class AbuseFilterViewDiff extends AbuseFilterView {
 		}
 
 		$filterObj = null;
-		if ( ( $spec === 'prev' || $spec === 'next' ) && !in_array( $otherSpec, $dependentSpecs ) ) {
+		if ( ( $spec === 'prev' || $spec === 'next' ) && !in_array( $otherSpec, $dependentSpecs, true ) ) {
 			$other = $this->loadSpec( $otherSpec, $spec );
 
 			if ( !$other ) {
@@ -198,8 +210,8 @@ class AbuseFilterViewDiff extends AbuseFilterView {
 
 		if ( $filterObj === null ) {
 			try {
-				if ( is_numeric( $spec ) ) {
-					$filterObj = $this->filterLookup->getFilterVersion( (int)$spec );
+				if ( ctype_digit( $spec ) && (int)$spec > 0 ) {
+					$filterObj = $this->filterLookup->getFilterVersion( (int)$spec, $this->filter );
 				} elseif ( $spec === 'cur' ) {
 					$filterObj = $this->filterLookup->getLastHistoryVersion( $this->filter );
 				}
@@ -215,7 +227,7 @@ class AbuseFilterViewDiff extends AbuseFilterView {
 	 * @param HistoryFilter $filterVersion
 	 * @return string raw html for the <th> element
 	 */
-	private function getVersionHeading( HistoryFilter $filterVersion ) {
+	private function getVersionHeading( HistoryFilter $filterVersion ): string {
 		$text = $this->getLanguage()->userTimeAndDate(
 			$filterVersion->getTimestamp(),
 			$this->getUser()
@@ -239,10 +251,7 @@ class AbuseFilterViewDiff extends AbuseFilterView {
 		);
 	}
 
-	/**
-	 * @return string
-	 */
-	public function formatDiff() {
+	private function formatDiff(): string {
 		$oldVersion = $this->oldVersion;
 		$newVersion = $this->newVersion;
 
@@ -317,11 +326,7 @@ class AbuseFilterViewDiff extends AbuseFilterView {
 		return $lines;
 	}
 
-	/**
-	 * @param string $key
-	 * @return string
-	 */
-	public function getHeaderRow( $key ) {
+	private function getHeaderRow( string $key ): string {
 		$msg = $this->msg( $key )->parse();
 		return Html::rawElement(
 			'tr',
@@ -332,11 +337,11 @@ class AbuseFilterViewDiff extends AbuseFilterView {
 
 	/**
 	 * @param string $key
-	 * @param array|string $old
-	 * @param array|string $new
+	 * @param string|string[] $old
+	 * @param string|string[] $new
 	 * @return string
 	 */
-	public function getDiffRow( $key, $old, $new ) {
+	private function getDiffRow( string $key, string|array $old, string|array $new ): string {
 		if ( !is_array( $old ) ) {
 			$old = explode( "\n", TextContent::normalizeLineEndings( $old ) );
 		}

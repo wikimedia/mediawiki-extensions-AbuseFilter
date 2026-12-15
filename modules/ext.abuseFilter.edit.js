@@ -239,7 +239,7 @@
 					}
 					$plainTextBox.val( filter.pattern );
 				} else {
-					const err = mw.msg( 'abusefilter-test-loadfilter-notfound', filterId );
+					const err = mw.msg( 'abusefilter-error-nonexisting-filter', filterId );
 					setFilterLoaderError( err, layout );
 				}
 				idInput.popPending();

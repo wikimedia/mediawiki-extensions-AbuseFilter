@@ -321,7 +321,7 @@
 			"messages": [
 				"abusefilter-edit-syntaxok",
 				"abusefilter-edit-syntaxerr",
-				"abusefilter-test-loadfilter-notfound",
+				"abusefilter-error-nonexisting-filter",
 				"abusefilter-test-loadfilter-restricted",
 				"abusefilter-http-error",
 				"abusefilter-edit-throttle-placeholder",

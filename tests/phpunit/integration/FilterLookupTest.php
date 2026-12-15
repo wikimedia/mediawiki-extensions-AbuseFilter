@@ -372,7 +372,7 @@ class FilterLookupTest extends MediaWikiIntegrationTestCase {
 		}
 
 		[ , $version ] = $this->getFilterVersions( $filterId );
-		$historyFilter = $this->getFilterLookup( $global )->getFilterVersion( $version );
+		$historyFilter = $this->getFilterLookup( $global )->getFilterVersion( $version, $filterId );
 
 		$this->assertFiltersSame( self::$filterRevisions[$filterKey][0], $historyFilter );
 		$this->assertInstanceOf( HistoryFilter::class, $historyFilter );
@@ -381,9 +381,17 @@ class FilterLookupTest extends MediaWikiIntegrationTestCase {
 	/**
 	 * @dataProvider provideLocalAndGlobalFilters
 	 */
-	public function testGetFilterVersionThrows( int $_, bool $global ): void {
+	public function testGetFilterVersionThrowsNonexistingHistoryID( int $_, bool $global ): void {
 		$this->expectException( FilterVersionNotFoundException::class );
-		$this->getFilterLookup( $global )->getFilterVersion( self::NONEXISTING_HISTORY_ID );
+		$this->getFilterLookup( $global )->getFilterVersion( self::NONEXISTING_HISTORY_ID, 1 );
+	}
+
+	/**
+	 * @dataProvider provideLocalAndGlobalFilters
+	 */
+	public function testGetFilterVersionThrowsNonexistingFilterID( int $_, bool $global ): void {
+		$this->expectException( FilterVersionNotFoundException::class );
+		$this->getFilterLookup( $global )->getFilterVersion( 1, self::NONEXISTING_FILTER_ID );
 	}
 
 	/**
@@ -399,11 +407,11 @@ class FilterLookupTest extends MediaWikiIntegrationTestCase {
 		[ , $version ] = $this->getFilterVersions( $filterId );
 
 		// Same object reference
-		$firstCall = $filterLookup->getFilterVersion( $version );
-		$secondCall = $filterLookup->getFilterVersion( $version );
+		$firstCall = $filterLookup->getFilterVersion( $version, $filterId );
+		$secondCall = $filterLookup->getFilterVersion( $version, $filterId );
 		$this->assertSame( $firstCall, $secondCall );
 
-		$thirdCall = $filterLookup->getFilterVersion( $version, IDBAccessObject::READ_LATEST );
+		$thirdCall = $filterLookup->getFilterVersion( $version, $filterId, IDBAccessObject::READ_LATEST );
 		$this->assertNotSame( $firstCall, $thirdCall );
 		$this->assertFiltersSame( $firstCall, $thirdCall );
 	}

@@ -1298,9 +1298,9 @@ class AbuseFilterViewEdit extends AbuseFilterView {
 	 * @return Filter|null Null if the filter does not exist.
 	 */
 	private function loadFromDatabase( ?int $filter, $history_id = null ): ?Filter {
-		if ( $history_id ) {
+		if ( $filter && $history_id ) {
 			try {
-				return $this->filterLookup->getFilterVersion( $history_id );
+				return $this->filterLookup->getFilterVersion( $history_id, $filter );
 			} catch ( FilterVersionNotFoundException ) {
 				return null;
 			}

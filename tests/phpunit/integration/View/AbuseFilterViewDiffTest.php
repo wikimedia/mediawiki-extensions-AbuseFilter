@@ -146,24 +146,71 @@ class AbuseFilterViewDiffTest extends SpecialPageTestBase {
 	}
 
 	/**
+	 * @dataProvider provideLoadDataInvalidFilterID
+	 */
+	public function testLoadDataInvalidFilterID( string $filter ): void {
+		[ $html ] = $this->executeSpecialPage( "history/$filter/diff/prev/1", performer: self::$authorityCanViewAll );
+
+		$this->assertStringContainsString( '(abusefilter-error-invalid-filter:', $html );
+		$this->assertStringContainsString( '(abusefilter-return)', $html );
+		$this->assertStringNotContainsString( '(abusefilter-history-backedit', $html );
+		$this->assertStringNotContainsString( '(abusefilter-diff-backhistory', $html );
+	}
+
+	public static function provideLoadDataInvalidFilterID(): array {
+		return [
+			'non-numeric' => [ 'filter' => 'abc' ],
+			'zero' => [ 'filter' => '0' ],
+			'negative number' => [ 'filter' => '-1' ],
+			'decimal' => [ 'filter' => '1.1' ],
+		];
+	}
+
+	public function testLoadDataNonexistingFilterID(): void {
+		[ $html ] = $this->executeSpecialPage( 'history/2/diff/prev/1', performer: self::$authorityCanViewAll );
+
+		$this->assertStringContainsString( '(abusefilter-error-nonexisting-filter: 2)', $html );
+		$this->assertStringContainsString( '(abusefilter-return)', $html );
+		$this->assertStringNotContainsString( '(abusefilter-history-backedit', $html );
+		$this->assertStringNotContainsString( '(abusefilter-diff-backhistory', $html );
+	}
+
+	/**
 	 * @dataProvider provideLoadDataWhenDiffInvalid
 	 */
 	public function testLoadDataWhenDiffInvalid( string $subPage ): void {
-		[ $html, ] = $this->executeSpecialPage(
-			$subPage,
-			performer: self::$authorityCanViewAll
-		);
+		[ $html ] = $this->executeSpecialPage( $subPage, performer: self::$authorityCanViewAll );
 
 		$this->assertStringContainsString( '(abusefilter-diff-invalid)', $html );
+		$this->assertStringNotContainsString( '(abusefilter-return)', $html );
+		$this->assertStringContainsString( '(abusefilter-history-backedit', $html );
+		$this->assertStringContainsString( '(abusefilter-diff-backhistory', $html );
+
+		$errorPos = strpos( $html, '(abusefilter-diff-invalid)' );
+		$this->assertGreaterThan(
+			$errorPos,
+			strpos( $html, '(abusefilter-history-backedit' ),
+			'The backedit button should appear below the diff-invalid error message'
+		);
+		$this->assertGreaterThan(
+			$errorPos,
+			strpos( $html, '(abusefilter-diff-backhistory' ),
+			'The backhistory button should appear below the diff-invalid error message'
+		);
 	}
 
 	public static function provideLoadDataWhenDiffInvalid(): array {
 		return [
-			'Filter ID is not numeric' => [ 'subPage' => 'history/abc/diff/prev/1' ],
 			'Old version ID is invalid' => [ 'subPage' => 'history/1/diff/abc/1' ],
 			'New version ID is invalid' => [ 'subPage' => 'history/1/diff/1/abc' ],
 			'Old version ID does not exist' => [ 'subPage' => 'history/1/diff/123456/next' ],
 			'New version ID does not exist' => [ 'subPage' => 'history/1/diff/prev/123456' ],
+			'Old version ID is zero' => [ 'subPage' => 'history/1/diff/0/next' ],
+			'New version ID is zero' => [ 'subPage' => 'history/1/diff/prev/0' ],
+			'Old version ID is a negative number' => [ 'subPage' => 'history/1/diff/-1/next' ],
+			'New version ID is a negative number' => [ 'subPage' => 'history/1/diff/prev/-1' ],
+			'Old version ID is a decimal number' => [ 'subPage' => 'history/1/diff/1.1/next' ],
+			'New version ID is a decimal number' => [ 'subPage' => 'history/1/diff/prev/1.1' ],
 		];
 	}
 
