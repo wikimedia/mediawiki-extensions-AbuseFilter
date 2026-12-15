@@ -322,6 +322,8 @@
 	"abusefilter-edit-notallowed-global-custom-msg": "Räätälöityjä varoitus- ja estämisviestejä ei voi liittää järjestelmänlaajuisiin suodattimiin",
 	"abusefilter-edit-invalid-warn-message": "Varoitusviesti ei voi olla tyhjä.",
 	"abusefilter-edit-invalid-disallow-message": "Estämisviesti ei voi olla tyhjä.",
+	"abusefilter-edit-invalid-throttlecount": "Rajoitettavan toiminnon määrä on oltava positiivinen kokonaisluku.",
+	"abusefilter-edit-invalid-throttleperiod": "Rajoitteen ajanjakson on oltava positiivinen kokonaisluku.",
 	"abusefilter-edit-builder-select": "Valitse tästä vaihtoehto lisättäväksi kohdistimen jälkeen",
 	"abusefilter-edit-builder-group-op-arithmetic": "Aritmeettiset operaattorit",
 	"abusefilter-edit-builder-op-arithmetic-addition": "Lisäys ($1)",
@@ -623,5 +625,6 @@
 	"prefs-abusefilter": "Väärinkäyttösuodatin",
 	"abusefilter-preference-protected-vars-view-agreement": "Ota käyttöön tilapäisten tunnusten IP-osoitteiden paljastaminen väärinkäyttösuodattimessa",
 	"abusefilter-protected-vars-log-name": "Väärinkäyttösuodattimen suojattujen muuttujien loki",
-	"log-action-filter-abusefilter-protected-vars": "Toiminnon tyyppi:"
+	"log-action-filter-abusefilter-protected-vars": "Toiminnon tyyppi:",
+	"log-action-filter-abusefilter-protected-vars-change-access": "Pääsyn muutos"
 }
