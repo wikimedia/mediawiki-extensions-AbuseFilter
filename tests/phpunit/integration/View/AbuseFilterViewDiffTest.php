@@ -1,13 +1,20 @@
 <?php
 
+declare( strict_types=1 );
+
 namespace MediaWiki\Extension\AbuseFilter\Tests\Integration\View;
 
 use AbuseFilterAuthorityTrait;
-use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionStatus;
+use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionStatus as AFPermissionStatus;
+use MediaWiki\Extension\AbuseFilter\AbuseFilterServices;
+use MediaWiki\Extension\AbuseFilter\Filter\Filter;
+use MediaWiki\Extension\AbuseFilter\Filter\Flags;
+use MediaWiki\Extension\AbuseFilter\Filter\MutableFilter;
 use MediaWiki\Extension\AbuseFilter\ServiceNames;
 use MediaWiki\Extension\AbuseFilter\Special\SpecialAbuseFilter;
 use MediaWiki\Extension\AbuseFilter\Tests\Integration\ProtectedVarsTestTrait;
-use MediaWiki\Language\RawMessage;
+use MediaWiki\Permissions\Authority;
+use MediaWiki\Permissions\UltimateAuthority;
 use MediaWiki\Tests\Specials\SpecialPageTestBase;
 
 /**
@@ -21,6 +28,8 @@ use MediaWiki\Tests\Specials\SpecialPageTestBase;
 class AbuseFilterViewDiffTest extends SpecialPageTestBase {
 	use AbuseFilterAuthorityTrait;
 	use ProtectedVarsTestTrait;
+
+	private Filter $currentRev;
 
 	/**
 	 * @inheritDoc
@@ -48,15 +57,98 @@ class AbuseFilterViewDiffTest extends SpecialPageTestBase {
 	/**
 	 * @inheritDoc
 	 */
-	public function addDBDataOnce() {
+	public function addDBDataOnce(): void {
 		self::initializeAbuseFilterAuthorities();
-		$this->createFiltersWithProtectedVariables();
+
+		// Create revisions #1 and #2 which are public
+		$this->createRevision( Flags::FILTER_PUBLIC );
+		$this->createRevision( Flags::FILTER_PUBLIC );
+
+		// Create revisions #3 and #4 which are private
+		$this->createRevision( Flags::FILTER_HIDDEN );
+		$this->createRevision( Flags::FILTER_HIDDEN );
+
+		// Create revisions #5 and #6 which are suppressed
+		$this->createRevision( Flags::FILTER_SUPPRESSED );
+		$this->createRevision( Flags::FILTER_SUPPRESSED );
+
+		// Create revisions #7 and #8 which are protected
+		$this->createRevision( Flags::FILTER_USES_PROTECTED_VARS );
+		$this->createRevision( Flags::FILTER_USES_PROTECTED_VARS );
+
+		// Create revision #9 with all privacy restrictions
+		$this->createRevision( null );
+
+		$this->newSelectQueryBuilder()
+			->field( 'COUNT(af_id)' )
+			->table( 'abuse_filter' )
+			->caller( __METHOD__ )
+			->assertFieldValue( 1 );
+		$this->newSelectQueryBuilder()
+			->field( 'COUNT(afh_id)' )
+			->table( 'abuse_filter_history' )
+			->where( [ 'afh_filter' => 1 ] )
+			->caller( __METHOD__ )
+			->assertFieldValue( 9 );
+	}
+
+	private function createRevision( ?int $privacyLevel ): void {
+		$specs = match ( $privacyLevel ) {
+			Flags::FILTER_PUBLIC => [
+				'name' => 'Public filter',
+				'rules' => '1 = 0',
+				'privacy' => $privacyLevel,
+			],
+			Flags::FILTER_HIDDEN => [
+				'name' => 'Private filter',
+				'rules' => '1 = 0',
+				'privacy' => $privacyLevel,
+			],
+			Flags::FILTER_SUPPRESSED => [
+				'name' => 'Suppressed filter',
+				'rules' => '1 = 0',
+				'privacy' => $privacyLevel,
+			],
+			Flags::FILTER_USES_PROTECTED_VARS => [
+				'name' => 'Protected filter',
+				'rules' => '1 = 0 & user_unnamed_ip = "1.2.3.4"',
+				'privacy' => $privacyLevel,
+			],
+			default => [
+				'name' => 'Filter with all privacy restrictions',
+				'rules' => '1 = 0 & user_unnamed_ip = "1.2.3.4"',
+				'privacy' =>
+					Flags::FILTER_HIDDEN |
+					Flags::FILTER_SUPPRESSED |
+					Flags::FILTER_USES_PROTECTED_VARS,
+			],
+		};
+		if ( isset( $this->currentRev ) ) {
+			$filterId = 1;
+		} else {
+			$this->currentRev = MutableFilter::newDefault();
+			$filterId = null;
+		}
+		$newRev = $this->getFilterFromSpecs( $specs + [
+			'id' => 1,
+			// Ensure that a field is changed
+			'comments' => $this->currentRev->getComments() . 'c',
+		] );
+
+		$this->assertStatusGood( AbuseFilterServices::getFilterStore()->saveFilter(
+			new UltimateAuthority( $this->getTestSysop()->getUserIdentity() ),
+			$filterId,
+			$newRev,
+			$this->currentRev
+		) );
+
+		$this->currentRev = $newRev;
 	}
 
 	/**
-	 * @dataProvider provideViewDiffWhenDiffInvalid
+	 * @dataProvider provideLoadDataWhenDiffInvalid
 	 */
-	public function testViewDiffWhenDiffInvalid( string $subPage ) {
+	public function testLoadDataWhenDiffInvalid( string $subPage ): void {
 		[ $html, ] = $this->executeSpecialPage(
 			$subPage,
 			performer: self::$authorityCanViewAll
@@ -65,56 +157,147 @@ class AbuseFilterViewDiffTest extends SpecialPageTestBase {
 		$this->assertStringContainsString( '(abusefilter-diff-invalid)', $html );
 	}
 
-	public static function provideViewDiffWhenDiffInvalid() {
+	public static function provideLoadDataWhenDiffInvalid(): array {
 		return [
-			'Filter ID is not numeric' => [ 'history/abc/diff/prev/1' ],
-			'Version IDs do not exist' => [ 'history/1/diff/prev/123456' ],
+			'Filter ID is not numeric' => [ 'subPage' => 'history/abc/diff/prev/1' ],
+			'Old version ID is invalid' => [ 'subPage' => 'history/1/diff/abc/1' ],
+			'New version ID is invalid' => [ 'subPage' => 'history/1/diff/1/abc' ],
+			'Old version ID does not exist' => [ 'subPage' => 'history/1/diff/123456/next' ],
+			'New version ID does not exist' => [ 'subPage' => 'history/1/diff/prev/123456' ],
 		];
 	}
 
 	/**
-	 * @dataProvider provideViewDiffWhenAtLeastOneVersionContainsProtectedFilterVersion
+	 * @dataProvider provideLoadDataPermissionCheck
 	 */
-	public function testViewDiffForProtectedFilterWhenUserLacksAuthority( string $subPage ) {
-		[ $html, ] = $this->executeSpecialPage( $subPage, performer: self::$authorityCanViewPublic );
+	public function testLoadDataPermissionCheck(
+		string $subPage,
+		callable $getAuthority,
+		?string $expectedReason,
+		bool $hookDenies = false
+	): void {
+		if ( $hookDenies ) {
+			$this->setTemporaryHook(
+				'AbuseFilterCanViewProtectedVariables',
+				static function ( Authority $performer, array $variables, AFPermissionStatus $status ): void {
+					$status->fatal( 'denied-by-hook' );
+				}
+			);
+		}
 
-		$this->assertStringContainsString(
-			'(abusefilter-history-error-protected-due-to-permission: (action-abusefilter-access-protected-vars))',
-			$html,
-			'The protected filter permission error was not present.'
-		);
+		[ $html ] = $this->executeSpecialPage( $subPage, performer: $getAuthority() );
+
+		if ( $expectedReason === null ) {
+			$this->assertStringContainsString( '(abusefilter-diff-item)', $html );
+			$this->assertStringNotContainsString( '(abusefilter-diff-error-cannot-view:', $html );
+		} else {
+			$this->assertStringNotContainsString( '(abusefilter-diff-item)', $html );
+			$this->assertStringContainsString( '(abusefilter-diff-error-cannot-view:', $html );
+			$this->assertStringContainsString( $expectedReason, $html );
+		}
 	}
 
-	public static function provideViewDiffWhenAtLeastOneVersionContainsProtectedFilterVersion() {
+	public static function provideLoadDataPermissionCheck(): array {
+		$private = '(action-abusefilter-view-private)';
+		$suppressed = '(abusefilter-error-cannot-view-suppressed)';
+		$protected = '(action-abusefilter-access-protected-vars)';
+
+		// The current version (#9) has all privacy restrictions, so the allowed cases also
+		// check that only the two compared versions are taken into account.
 		return [
-			'Diff between version which was not protected and a version which is protected' => [
-				'history/1/diff/next/1'
+			'old version public, new version public, allowed' => [
+				'subPage' => 'history/1/diff/1/2',
+				'getAuthority' => static fn () => self::$authorityCanViewPublic,
+				'expectedReason' => null,
 			],
-			'Diff between version which was protected and a version which is not protected' => [
-				'history/1/diff/prev/2'
+			'old version private, new version private, allowed' => [
+				'subPage' => 'history/1/diff/3/4',
+				'getAuthority' => static fn () => self::$authorityCanViewPrivate,
+				'expectedReason' => null,
 			],
-			'Diff between two protected versions of the filter' => [ 'history/1/diff/3/prev' ],
+			'old version suppressed, new version suppressed, allowed' => [
+				'subPage' => 'history/1/diff/5/6',
+				'getAuthority' => static fn () => self::$authorityCanViewSuppressed,
+				'expectedReason' => null,
+			],
+			'old version protected, new version protected, allowed' => [
+				'subPage' => 'history/1/diff/7/8',
+				'getAuthority' => static fn () => self::$authorityCanViewProtected,
+				'expectedReason' => null,
+			],
+			'old version protected, new version restricted, allowed' => [
+				'subPage' => 'history/1/diff/8/9',
+				'getAuthority' => static fn () => self::$authorityCanViewAll,
+				'expectedReason' => null,
+			],
+
+			'old version private, new version public' => [
+				'subPage' => 'history/1/diff/3/2',
+				'getAuthority' => static fn () => self::$authorityCanViewPublic,
+				'expectedReason' => $private,
+			],
+			'old version public, new version private' => [
+				'subPage' => 'history/1/diff/2/3',
+				'getAuthority' => static fn () => self::$authorityCanViewPublic,
+				'expectedReason' => $private,
+			],
+			'old version suppressed, new version public' => [
+				'subPage' => 'history/1/diff/5/2',
+				'getAuthority' => static fn () => self::$authorityCanViewPublic,
+				'expectedReason' => $suppressed,
+			],
+			'old version public, new version suppressed' => [
+				'subPage' => 'history/1/diff/2/5',
+				'getAuthority' => static fn () => self::$authorityCanViewPublic,
+				'expectedReason' => $suppressed,
+			],
+			'old version protected, new version public' => [
+				'subPage' => 'history/1/diff/7/2',
+				'getAuthority' => static fn () => self::$authorityCanViewPublic,
+				'expectedReason' => $protected,
+			],
+			'old version public, new version protected' => [
+				'subPage' => 'history/1/diff/2/7',
+				'getAuthority' => static fn () => self::$authorityCanViewPublic,
+				'expectedReason' => $protected,
+			],
+			'old version public, new version protected, denied by hook' => [
+				'subPage' => 'history/1/diff/2/7',
+				'getAuthority' => static fn () => self::$authorityCanViewProtected,
+				'expectedReason' => '(denied-by-hook)',
+				'hookDenies' => true,
+			],
+
+			'prev as old version, old version private, new version suppressed' => [
+				'subPage' => 'history/1/diff/prev/5',
+				'getAuthority' => static fn () => self::$authorityCanViewSuppressed,
+				'expectedReason' => $private,
+			],
+			'prev as new version, old version protected, new version suppressed' => [
+				'subPage' => 'history/1/diff/7/prev',
+				'getAuthority' => static fn () => self::$authorityCanViewProtected,
+				'expectedReason' => $suppressed,
+			],
+			'next as old version, old version private, new version public' => [
+				'subPage' => 'history/1/diff/next/2',
+				'getAuthority' => static fn () => self::$authorityCanViewPublic,
+				'expectedReason' => $private,
+			],
+			'next as new version, old version suppressed, new version protected' => [
+				'subPage' => 'history/1/diff/6/next',
+				'getAuthority' => static fn () => self::$authorityCanViewSuppressed,
+				'expectedReason' => $protected,
+			],
+			'cur as old version, old version restricted, new version public' => [
+				'subPage' => 'history/1/diff/cur/2',
+				'getAuthority' => static fn () => self::$authorityCanViewPublic,
+				'expectedReason' => $private,
+			],
+			'cur as new version, old version public, new version restricted' => [
+				'subPage' => 'history/1/diff/2/cur',
+				'getAuthority' => static fn () => self::$authorityCanViewPublic,
+				'expectedReason' => $private,
+			],
 		];
-	}
-
-	/**
-	 * @dataProvider provideViewDiffWhenAtLeastOneVersionContainsProtectedFilterVersion
-	 */
-	public function testViewDiffForProtectedFilterWhenHookPreventsAccess( string $subPage ) {
-		$this->setTemporaryHook(
-			'AbuseFilterCanViewProtectedVariables',
-			static function ( $performer, $variables, AbuseFilterPermissionStatus $returnStatus ) {
-				$returnStatus->fatal( new RawMessage( 'Testing-custom-message-for-abuse-filter' ) );
-			}
-		);
-
-		[ $html, ] = $this->executeSpecialPage( $subPage, performer: self::$authorityCanViewProtected );
-
-		$this->assertStringContainsString(
-			'(abusefilter-history-error-protected: ',
-			$html,
-			'The protected filter access error was not present.'
-		);
-		$this->assertStringContainsString( 'Testing-custom-message-for-abuse-filter', $html );
 	}
 }

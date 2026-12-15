@@ -6,12 +6,13 @@ use MediaWiki\Content\TextContent;
 use MediaWiki\Context\IContextSource;
 use MediaWiki\Diff\DifferenceEngine;
 use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionManager;
-use MediaWiki\Extension\AbuseFilter\AbuseFilterPermissionStatus;
 use MediaWiki\Extension\AbuseFilter\Filter\ClosestFilterVersionNotFoundException;
 use MediaWiki\Extension\AbuseFilter\Filter\FilterNotFoundException;
 use MediaWiki\Extension\AbuseFilter\Filter\FilterVersionNotFoundException;
 use MediaWiki\Extension\AbuseFilter\Filter\HistoryFilter;
+use MediaWiki\Extension\AbuseFilter\Filter\MutableFilter;
 use MediaWiki\Extension\AbuseFilter\FilterLookup;
+use MediaWiki\Extension\AbuseFilter\Permissions\FilterAccessManager;
 use MediaWiki\Extension\AbuseFilter\SpecsFormatter;
 use MediaWiki\Extension\AbuseFilter\TableDiffFormatterFullContext;
 use MediaWiki\Html\Html;
@@ -34,6 +35,10 @@ class AbuseFilterViewDiff extends AbuseFilterView {
 	 */
 	public $nextHistoryId;
 	/**
+	 * @var (HistoryFilter|null)[] Versions loaded by ::loadSpec, keyed by spec
+	 */
+	private array $specCache = [];
+	/**
 	 * @var int|null The ID of the filter
 	 */
 	private $filter;
@@ -41,6 +46,7 @@ class AbuseFilterViewDiff extends AbuseFilterView {
 	public function __construct(
 		AbuseFilterPermissionManager $afPermManager,
 		private readonly SpecsFormatter $specsFormatter,
+		private readonly FilterAccessManager $filterAccessManager,
 		private readonly FilterLookup $filterLookup,
 		IContextSource $context,
 		LinkRenderer $linkRenderer,
@@ -132,65 +138,16 @@ class AbuseFilterViewDiff extends AbuseFilterView {
 			return false;
 		}
 
-		if ( !$this->afPermManager->canViewSuppressed( $this->getAuthority() ) &&
-			( $this->oldVersion->isSuppressed() || $this->newVersion->isSuppressed() )
-		) {
-			$this->getOutput()->addWikiMsg( 'abusefilter-history-error-suppressed' );
-			return false;
-		}
-
-		if ( !$this->afPermManager->canViewPrivateFilters( $this->getAuthority() ) &&
-			( $this->oldVersion->isHidden() || $this->newVersion->isHidden() )
-		) {
-			$this->getOutput()->addWikiMsg( 'abusefilter-history-error-hidden' );
-			return false;
-		}
-
-		if ( $this->oldVersion->isProtected() || $this->newVersion->isProtected() ) {
-			$oldPermissionStatus = AbuseFilterPermissionStatus::newGood();
-			if ( $this->oldVersion->isProtected() ) {
-				$oldPermissionStatus = $this->afPermManager->canViewProtectedVariablesInFilter(
-					$this->getAuthority(), $this->oldVersion
-				);
-			}
-
-			$newPermissionStatus = AbuseFilterPermissionStatus::newGood();
-			if ( $this->newVersion->isProtected() ) {
-				$newPermissionStatus = $this->afPermManager->canViewProtectedVariablesInFilter(
-					$this->getAuthority(), $this->newVersion
-				);
-			}
-
-			if ( !$newPermissionStatus->isGood() || !$oldPermissionStatus->isGood() ) {
-				if ( $oldPermissionStatus->getPermission() || $newPermissionStatus->getPermission() ) {
-					$permission = $oldPermissionStatus->getPermission();
-					if ( !$permission ) {
-						$permission = $newPermissionStatus->getPermission();
-					}
-
-					$this->getOutput()->addWikiMsg( $this->msg(
-						'abusefilter-history-error-protected-due-to-permission',
-						$this->msg( "action-$permission" )->plain()
-					) );
-					return false;
-				}
-
-				// Add any messages in the status after a generic error message.
-				$additional = '';
-				foreach ( $oldPermissionStatus->getMessages() as $message ) {
-					$additional .= $this->msg( $message )->parseAsBlock();
-				}
-				if ( $additional === '' ) {
-					// Only add the error messages for the new version if no messages were present for the old
-					// version. This is done to avoid duplicate error messages that were relevant to both
-					// the old and new version.
-					foreach ( $newPermissionStatus->getMessages() as $message ) {
-						$additional .= $this->msg( $message )->parseAsBlock();
-					}
-				}
-
+		foreach ( [
+			// XXX: Copy to MutableFilter so that ::canViewStatus doesn't also check the
+			// current version of the filter. Only the two compared versions matter here.
+			MutableFilter::newFromParentFilter( $this->oldVersion ),
+			MutableFilter::newFromParentFilter( $this->newVersion ),
+		] as $filterObj ) {
+			$status = $this->filterAccessManager->canViewStatus( $this->getAuthority(), $filterObj );
+			if ( !$status->isGood() ) {
 				$this->getOutput()->addWikiMsg(
-					$this->msg( 'abusefilter-history-error-protected' )->rawParams( $additional )
+					$status->getErrorListMessage( 'abusefilter-diff-error-cannot-view', $this->getContext() )
 				);
 				return false;
 			}
@@ -216,10 +173,9 @@ class AbuseFilterViewDiff extends AbuseFilterView {
 	 */
 	public function loadSpec( $spec, $otherSpec ): ?HistoryFilter {
 		static $dependentSpecs = [ 'prev', 'next' ];
-		static $cache = [];
 
-		if ( isset( $cache[$spec] ) ) {
-			return $cache[$spec];
+		if ( isset( $this->specCache[$spec] ) ) {
+			return $this->specCache[$spec];
 		}
 
 		$filterObj = null;
@@ -251,8 +207,8 @@ class AbuseFilterViewDiff extends AbuseFilterView {
 			}
 		}
 
-		$cache[$spec] = $filterObj;
-		return $cache[$spec];
+		$this->specCache[$spec] = $filterObj;
+		return $filterObj;
 	}
 
 	/**

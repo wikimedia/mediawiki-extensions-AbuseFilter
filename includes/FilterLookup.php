@@ -303,7 +303,7 @@ class FilterLookup implements IDBAccessObject {
 			$row = $this->getAbuseFilterHistoryQueryBuilder( $dbr )
 				->where( [ 'afh_filter' => $filterID ] )
 				->andWhere( $dbr->expr( 'afh_id', $comparison, $historyID ) )
-				->orderBy( 'afh_timestamp', $order )
+				->orderBy( 'afh_id', $order )
 				->caller( __METHOD__ )->fetchRow();
 			if ( !$row ) {
 				throw new ClosestFilterVersionNotFoundException( $filterID, $historyID );

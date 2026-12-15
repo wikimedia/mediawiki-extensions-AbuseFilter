@@ -612,6 +612,7 @@
 	"abusefilter-diff-backhistory": "Filter history",
 	"abusefilter-diff-prev": "Older change",
 	"abusefilter-diff-next": "Newer change",
+	"abusefilter-diff-error-cannot-view": "You cannot view the requested versions of the filter for the following {{PLURAL:$2|reason|reasons}}: $1",
 	"abusefilter-import-intro": "You can use this interface to import filters from other wikis.\nOn the source wiki, click \"{{int:abusefilter-edit-export}}\" under \"{{int:abusefilter-edit-tools}}\" on the editing interface.\nCopy from the textbox that appears, and paste it into this textbox, then click \"{{int:abusefilter-import-submit}}\".",
 	"abusefilter-import-submit": "Import data",
 	"abusefilter-import-invalid-data": "The data you tried to import is not valid",

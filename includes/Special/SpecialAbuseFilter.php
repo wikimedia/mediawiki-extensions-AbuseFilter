@@ -26,6 +26,7 @@ class SpecialAbuseFilter extends AbuseFilterSpecialPage {
 		AbuseFilterViewDiff::class => [
 			ServiceNames::PermManager,
 			ServiceNames::SpecsFormatter,
+			ServiceNames::FilterAccessManager,
 			ServiceNames::FilterLookup,
 		],
 		AbuseFilterViewEdit::class => [
