@@ -9,6 +9,8 @@ use MediaWiki\Extension\AbuseFilter\Filter\Flags;
 use MediaWiki\Extension\AbuseFilter\Filter\MutableFilter;
 use MediaWiki\Extension\AbuseFilter\Variables\VariableHolder;
 use MediaWiki\Extension\AbuseFilter\Variables\VariablesBlobStore;
+use MediaWiki\Page\WikiPage;
+use MediaWiki\RecentChanges\RecentChange;
 use MediaWikiIntegrationTestCase;
 
 /**
@@ -96,6 +98,102 @@ class AbuseLoggerTest extends MediaWikiIntegrationTestCase {
 		);
 	}
 
+	/**
+	 * @dataProvider provideInsertLocalLogEntriesConditionallySendsNotifications
+	 */
+	public function testInsertLocalLogEntriesConditionallySendsNotifications(
+		bool $notifPrivate, int $privacyLevel, bool $shouldNotify
+	): void {
+		$this->overrideConfigValues( [
+			'AbuseFilterNotifications' => 'rc',
+			'AbuseFilterNotificationsPrivate' => $notifPrivate,
+		] );
+		$filterId = 3;
+
+		$this->getDb()->newUpdateQueryBuilder()
+			->table( 'abuse_filter' )
+			->set( [ 'af_hidden' => $privacyLevel ] )
+			->where( [ 'af_id' => $filterId ] )
+			->caller( __METHOD__ )
+			->execute();
+
+		$page = $this->getExistingTestPage();
+		$editor = $this->getTestUser()->getUser();
+		$oldRCEntryCount = $this->getRecentchangesEntryCount( $page );
+
+		$generatedLogIds = AbuseFilterServices::getAbuseLoggerFactory()->newLogger(
+			$page->getTitle(),
+			$editor->getUser(),
+			VariableHolder::newFromArray( [
+				'action' => 'edit',
+				'user_type' => 'named',
+				'user_name' => $editor->getName(),
+			] )
+		)->addLogEntries( [ $filterId => [] ] );
+		$this->assertCount( 1, $generatedLogIds['local'] );
+
+		$newRCEntryCount = $this->getRecentchangesEntryCount( $page );
+		if ( $shouldNotify ) {
+			$this->assertSame( $oldRCEntryCount + 1, $newRCEntryCount, 'A notification should be sent' );
+		} else {
+			$this->assertSame( $oldRCEntryCount, $newRCEntryCount, 'No notifications should be sent' );
+		}
+	}
+
+	public static function provideInsertLocalLogEntriesConditionallySendsNotifications(): array {
+		return [
+			'public filter' => [
+				'notifPrivate' => false,
+				'privacyLevel' => Flags::FILTER_PUBLIC,
+				'shouldNotify' => true,
+			],
+			'private filter, private notifications disabled' => [
+				'notifPrivate' => false,
+				'privacyLevel' => Flags::FILTER_HIDDEN,
+				'shouldNotify' => false,
+			],
+			'private filter, private notifications enabled' => [
+				'notifPrivate' => true,
+				'privacyLevel' => Flags::FILTER_HIDDEN,
+				'shouldNotify' => true,
+			],
+			'protected filter' => [
+				'notifPrivate' => true,
+				'privacyLevel' => Flags::FILTER_USES_PROTECTED_VARS,
+				'shouldNotify' => false,
+			],
+			'suppressed filter' => [
+				'notifPrivate' => true,
+				'privacyLevel' => Flags::FILTER_SUPPRESSED,
+				'shouldNotify' => false,
+			],
+			'private filter with additional privacy flags' => [
+				'notifPrivate' => true,
+				'privacyLevel' => Flags::FILTER_HIDDEN | Flags::FILTER_USES_PROTECTED_VARS | Flags::FILTER_SUPPRESSED,
+				'shouldNotify' => false,
+			],
+		];
+	}
+
+	private function getRecentchangesEntryCount( WikiPage $page ): int {
+		$count = $this->getDb()->newSelectQueryBuilder()
+			->field( 'COUNT(*)' )
+			->table( 'recentchanges' )
+			->where( [
+				// rc_log_type and rc_log_action are not indexed. Include indexed fields
+				// for a faster query
+				'rc_namespace' => $page->getNamespace(),
+				'rc_title' => $page->getDBkey(),
+				'rc_source' => RecentChange::SRC_LOG,
+				'rc_log_type' => 'abusefilter',
+				'rc_log_action' => 'hit',
+			] )
+			->caller( __METHOD__ )
+			->fetchField();
+		$this->assertNotFalse( $count );
+		return (int)$count;
+	}
+
 	public function addDBDataOnce() {
 		// Clear the protected access hooks, as in CI other extensions (such as CheckUser) may attempt to
 		// define additional restrictions that cause the tests to fail.
@@ -122,6 +220,16 @@ class AbuseLoggerTest extends MediaWikiIntegrationTestCase {
 				'name' => 'Filter without protected variables',
 				'privacy' => Flags::FILTER_PUBLIC,
 				'rules' => 'user_name = "~2024-1"',
+			] ),
+			MutableFilter::newDefault()
+		) );
+
+		$this->assertStatusGood( AbuseFilterServices::getFilterStore()->saveFilter(
+			$performer, null,
+			$this->getFilterFromSpecs( [
+				'id' => '3',
+				'name' => 'Filter with variable privacy levels',
+				'rules' => '1 = 0',
 			] ),
 			MutableFilter::newDefault()
 		) );
