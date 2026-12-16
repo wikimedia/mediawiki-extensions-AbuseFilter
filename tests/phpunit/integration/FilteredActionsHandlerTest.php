@@ -43,8 +43,6 @@ class FilteredActionsHandlerTest extends MediaWikiIntegrationTestCase {
 	 * @covers \MediaWiki\Extension\AbuseFilter\BlockedDomains\BlockedDomainFilter
 	 */
 	public function testOnEditFilterMergedContent( $urlsAdded, $expected ) {
-		$this->overrideConfigValue( 'AbuseFilterEnableBlockedExternalDomain', true );
-
 		$statsHelper = StatsFactory::newUnitTestingHelper()->withComponent( 'AbuseFilter' );
 		$filteredActionsHandler = $this->getFilteredActionsHandler( $urlsAdded, $statsHelper->getStatsFactory() );
 		$context = RequestContext::getMain();

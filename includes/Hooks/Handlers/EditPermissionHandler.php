@@ -2,7 +2,6 @@
 
 namespace MediaWiki\Extension\AbuseFilter\Hooks\Handlers;
 
-use MediaWiki\Config\Config;
 use MediaWiki\Content\Hook\JsonValidateSaveHook;
 use MediaWiki\Content\JsonContent;
 use MediaWiki\Extension\AbuseFilter\BlockedDomains\BlockedDomainAllowListLookup;
@@ -32,7 +31,6 @@ class EditPermissionHandler implements GetUserPermissionsErrorsHook, JsonValidat
 	private const JSON_OPTIONAL_FIELDS = [ 'addedBy' ];
 
 	public function __construct(
-		private readonly Config $config,
 		private readonly PermissionManager $permissionManager
 	) {
 	}
@@ -47,11 +45,6 @@ class EditPermissionHandler implements GetUserPermissionsErrorsHook, JsonValidat
 	 * @return bool|void
 	 */
 	public function onGetUserPermissionsErrors( $title, $user, $action, &$result ) {
-		// Only do anything if we're enabled on this wiki.
-		if ( !$this->config->get( 'AbuseFilterEnableBlockedExternalDomain' ) ) {
-			return;
-		}
-
 		// Ignore all actions and pages except MediaWiki: edits (and creates)
 		// to the pages we care about
 		if (
@@ -81,11 +74,6 @@ class EditPermissionHandler implements GetUserPermissionsErrorsHook, JsonValidat
 	 * @return bool|void
 	 */
 	public function onJsonValidateSave( JsonContent $content, PageIdentity $pageIdentity, StatusValue $status ) {
-		// Only do anything if we're enabled on this wiki
-		if ( !$this->config->get( 'AbuseFilterEnableBlockedExternalDomain' ) ) {
-			return;
-		}
-
 		$title = TitleValue::newFromPage( $pageIdentity );
 		if ( !$title->inNamespace( NS_MEDIAWIKI ) ) {
 			return;

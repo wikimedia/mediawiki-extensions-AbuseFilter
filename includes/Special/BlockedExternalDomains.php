@@ -74,9 +74,4 @@ class BlockedExternalDomains extends SpecialPage {
 	protected function getGroupName() {
 		return 'spam';
 	}
-
-	/** @inheritDoc */
-	public function isListed() {
-		return $this->getConfig()->get( 'AbuseFilterEnableBlockedExternalDomain' );
-	}
 }

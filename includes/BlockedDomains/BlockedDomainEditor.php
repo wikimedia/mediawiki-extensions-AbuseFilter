@@ -3,7 +3,6 @@
 namespace MediaWiki\Extension\AbuseFilter\BlockedDomains;
 
 use MediaWiki\Context\IContextSource;
-use MediaWiki\Exception\ErrorPageError;
 use MediaWiki\Exception\PermissionsError;
 use MediaWiki\Html\Html;
 use MediaWiki\HTMLForm\HTMLForm;
@@ -72,9 +71,6 @@ class BlockedDomainEditor {
 	}
 
 	public function execute( ?string $par ) {
-		if ( !$this->context->getConfig()->get( 'AbuseFilterEnableBlockedExternalDomain' ) ) {
-			throw new ErrorPageError( 'abusefilter-disabled', 'disabledspecialpage-disabled' );
-		}
 		$this->context->getOutput()->addHelpLink( 'Manual:BlockedExternalDomains' );
 
 		$request = $this->context->getRequest();

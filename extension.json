@@ -502,7 +502,6 @@
 		"EditPermission": {
 			"class": "MediaWiki\\Extension\\AbuseFilter\\Hooks\\Handlers\\EditPermissionHandler",
 			"services": [
-				"MainConfig",
 				"PermissionManager"
 			]
 		},
@@ -727,13 +726,9 @@
 			"value": true,
 			"description": "Whether to include IP in the abuse_filter_log"
 		},
-		"AbuseFilterEnableBlockedExternalDomain": {
-			"value": false,
-			"description": "Temporary config value to disable Special:BlockedExternalDomains"
-		},
 		"AbuseFilterGlobalBlockedExternalDomainsDB": {
 			"value": null,
-			"description": "Database domain of a central wiki (e.g. metawiki) whose MediaWiki:BlockedExternalDomains.json is used as a global list of blocked external domains, in addition to the local list. Null to disable. Requires $wgAbuseFilterEnableBlockedExternalDomain."
+			"description": "Database domain of a central wiki (e.g. metawiki) whose MediaWiki:BlockedExternalDomains.json is used as a global list of blocked external domains, in addition to the local list. Null to disable."
 		},
 		"AbuseFilterProtectedVariables": {
 			"value": [

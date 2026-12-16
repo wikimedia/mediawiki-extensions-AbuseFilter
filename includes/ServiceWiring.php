@@ -16,7 +16,6 @@ use MediaWiki\Extension\AbuseFilter\BlockedDomains\CustomBlockedDomainStorage;
 use MediaWiki\Extension\AbuseFilter\BlockedDomains\GlobalBlockedDomainLookup;
 use MediaWiki\Extension\AbuseFilter\BlockedDomains\IBlockedDomainFilter;
 use MediaWiki\Extension\AbuseFilter\BlockedDomains\IBlockedDomainStorage;
-use MediaWiki\Extension\AbuseFilter\BlockedDomains\NoopBlockedDomainFilter;
 use MediaWiki\Extension\AbuseFilter\CentralDBManager;
 use MediaWiki\Extension\AbuseFilter\ChangeTags\ChangeTagger;
 use MediaWiki\Extension\AbuseFilter\ChangeTags\ChangeTagsManager;
@@ -497,18 +496,12 @@ return [
 	ServiceNames::BlockedDomainFilter => static function (
 		MediaWikiServices $services
 	): IBlockedDomainFilter {
-		if (
-			$services->getMainConfig()->get( 'AbuseFilterEnableBlockedExternalDomain' )
-		) {
-			return new BlockedDomainFilter(
-				$services->get( VariablesManager::SERVICE_NAME ),
-				$services->get( IBlockedDomainStorage::SERVICE_NAME ),
-				$services->get( GlobalBlockedDomainLookup::SERVICE_NAME ),
-				$services->get( BlockedDomainAllowListLookup::SERVICE_NAME )
-			);
-		} else {
-			return new NoopBlockedDomainFilter();
-		}
+		return new BlockedDomainFilter(
+			$services->get( VariablesManager::SERVICE_NAME ),
+			$services->get( IBlockedDomainStorage::SERVICE_NAME ),
+			$services->get( GlobalBlockedDomainLookup::SERVICE_NAME ),
+			$services->get( BlockedDomainAllowListLookup::SERVICE_NAME )
+		);
 	},
 	ServiceNames::ProtectedVariablesLookup => static function ( MediaWikiServices $services ) {
 		return new AbuseFilterProtectedVariablesLookup(
