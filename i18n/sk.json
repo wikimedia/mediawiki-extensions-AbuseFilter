@@ -14,7 +14,8 @@
 			"Teslaton",
 			"TomášPolonec",
 			"Vlad5250",
-			"Wizzard"
+			"Wizzard",
+			"KormiSK"
 		]
 	},
 	"abusefilter-desc": "Vykonáva automatickú heuristiku úprav.",
@@ -183,6 +184,7 @@
 	"abusefilter-reautoconfirm-done": "Stav účtu „potvrdený“ bol obnovený",
 	"abusefilter-status": "{{PLURAL:$1|Z posledných $1 operácií}} $2 ($3 %) {{PLURAL:$4|dosiahla|dosiahli|dosiahlo}} hraničnú podmienku $4. $5 ($6 %) {{PLURAL:$5|zodpovedala|zodpovedali|zodpovedalo}} aspoň jednému z momentálne zapnutých filtrov.",
 	"abusefilter-edit": "Úprava filtra zneužití",
+	"abusefilter-edit-specific": "Úprava filtra zneužití $1: $2",
 	"abusefilter-edit-subtitle": "Úprava filtra $1",
 	"abusefilter-edit-subtitle-new": "Vytvorenie filtra",
 	"abusefilter-edit-token-not-match": "Úprava nebola uložená! Uložte ju znova, prosím.",

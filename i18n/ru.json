@@ -483,6 +483,7 @@
 	"abusefilter-edit-builder-vars-new-wikitext": "Вики-текст новой страницы после правки ($1)",
 	"abusefilter-edit-builder-vars-added-links": "Внешние ссылки, добавленные в правке ($1)",
 	"abusefilter-edit-builder-vars-removed-links": "Внешние ссылки, удалённые в правке ($1)",
+	"abusefilter-edit-builder-vars-new-links": "Внешние ссылки в новом тексте ($1)",
 	"abusefilter-edit-builder-vars-old-links": "Внешние ссылки на странице до правки ($1)",
 	"abusefilter-edit-builder-vars-new-pst": "Вики-текст новой страницы, преобразованный перед сохранением ($1)",
 	"abusefilter-edit-builder-vars-diff-pst": "Унифицированный diff изменений в процессе редактирования, преобразованных перед сохранением ($1)",
