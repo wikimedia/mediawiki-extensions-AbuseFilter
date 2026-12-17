@@ -237,7 +237,7 @@ class AbuseFilterPermissionManagerTest extends MediaWikiUnitTestCase {
 	public function testCanViewPrivateFiltersLogs( array $rights, bool $expected, bool $sitewideBlocked = false ) {
 		if ( $sitewideBlocked ) {
 			$block = $this->createMock( DatabaseBlock::class );
-			$block->method( 'isSiteWide' )->willReturn( true );
+			$block->method( 'isSitewide' )->willReturn( true );
 			$performer = $this->mockUserAuthorityWithBlock(
 				$this->mockRegisteredUltimateAuthority()->getUser(),
 				$block,
