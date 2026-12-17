@@ -617,6 +617,7 @@
 	"abusefilter-diff-backhistory": "Süzgəc tarixçəsi",
 	"abusefilter-diff-prev": "Ən köhnə dəyişiklik",
 	"abusefilter-diff-next": "Ən yeni dəyişiklik",
+	"abusefilter-diff-error-cannot-view": "Aşağıdakı {{PLURAL:$2|səbəbə|səbəblərə}} görə bu filtrin sorğulanan versiyalarını görə bilməzsiniz: $1",
 	"abusefilter-import-intro": "Siz digər vikilərdən süzgəcləri idxal etmək üçün bu interfeysdən istifadə edə bilərsiniz.\nMənbə vikidə redaktə interfeysində \"{{int:abusefilter-edit-tools}}\" bölməsinin altında \"{{int:abusefilter-edit-export}}\" düyməsinə klikləyin.\nOrtaya çıxan mətn qutusundan kopyalayın və onu bu mətn qutusuna yerləşdirin, sonra \"{{int:abusefilter-import-submit}}\" düyməsinə klikləyin.",
 	"abusefilter-import-submit": "Datanı idxal et",
 	"abusefilter-import-invalid-data": "İdxal etməyə çalışdığınız data etibarlı deyil",

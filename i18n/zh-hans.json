@@ -702,6 +702,7 @@
 	"abusefilter-diff-backhistory": "过滤器历史",
 	"abusefilter-diff-prev": "较旧的更改",
 	"abusefilter-diff-next": "较新的更改",
+	"abusefilter-diff-error-cannot-view": "您无法查看所请求的过滤器版本，{{PLURAL:$2|原因}}如下：$1",
 	"abusefilter-import-intro": "您可以使用本界面来导入其他wiki的过滤器。在来源处点击过滤器编辑界面处“{{int:abusefilter-edit-tools}}”下的“{{int:abusefilter-edit-export}}”。复制随后出现的文本框中的内容，并粘贴至下方的文本框中，并点击“{{int:abusefilter-import-submit}}”。",
 	"abusefilter-import-submit": "导入数据",
 	"abusefilter-import-invalid-data": "您尝试导入的数据无效",

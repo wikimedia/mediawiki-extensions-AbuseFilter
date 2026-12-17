@@ -604,6 +604,7 @@
 	"abusefilter-diff-backhistory": "Taariikhda shaandhada",
 	"abusefilter-diff-prev": "Isbeddelkii hore",
 	"abusefilter-diff-next": "Isbeddelka cusub",
+	"abusefilter-diff-error-cannot-view": "Ma arki kartid noocyada la codsaday ee shaandhada sababo la xiriira {{PLURAL:$2|sabab|sababo}} soo socda: $1",
 	"abusefilter-import-intro": "Waxaad adeegsan kartaa is dhexgalkan si aad uga soo dhoofiso shaandhooyinka wikis kale.\nWiki-ga ilaha, guji \"{{int:abusefilter-edit-export}}\" oo ku yaal hoosta \"{{int:abusefilter-edit-tools}}\" ee is dhexgalka tafatirka.\nKa koobi sanduuqa qoraalka ee soo baxa, kadibna ku dheji sanduuqan, ka dibna guji \"{{int:abusefilter-import-submit}}\".",
 	"abusefilter-import-submit": "Soo dhoofi xogta",
 	"abusefilter-import-invalid-data": "Xogta aad isku dayday inaad soo dhoofiso ma aha mid ansax ah",
