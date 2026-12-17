@@ -114,6 +114,37 @@ class QueryAbuseLogTest extends ApiTestCase {
 		$this->addToAssertionCount( 1 );
 	}
 
+	/**
+	 * @dataProvider providePrerequisitePermissions
+	 */
+	public function testPrerequisitePermissions( array $rights, array $params ): void {
+		$this->expectApiErrorCode( 'permissiondenied' );
+		$this->doApiRequest(
+			$params + [
+				'action' => 'query',
+				'list' => 'abuselog',
+			],
+			performer: $this->mockRegisteredAuthorityWithPermissions( $rights ),
+		);
+	}
+
+	public static function providePrerequisitePermissions(): array {
+		return [
+			'does not have abusefilter-log' => [
+				'rights' => [],
+				'params' => [],
+			],
+			'aflprop=details, does not have abusefilter-log-detail' => [
+				'rights' => [ 'abusefilter-log' ],
+				'params' => [ 'aflprop' => 'details' ],
+			],
+			'aflfilter specified, does not have abusefilter-log-detail' => [
+				'rights' => [ 'abusefilter-log' ],
+				'params' => [ 'aflfilter' => '1' ],
+			],
+		];
+	}
+
 	public function testFilteringForProtectedFilterWhenUserBlocked() {
 		$mockBlock = $this->createMock( Block::class );
 		$mockBlock->method( 'isSitewide' )

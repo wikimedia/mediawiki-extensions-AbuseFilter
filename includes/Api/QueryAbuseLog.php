@@ -98,8 +98,9 @@ class QueryAbuseLog extends ApiQueryBase {
 		$fld_revid = isset( $prop['revid'] );
 		$isCentral = $this->getConfig()->get( 'AbuseFilterIsCentral' );
 		$fld_wiki = $isCentral && isset( $prop['wiki'] );
+		$inputFilters = $params['filter'] ?? [];
 
-		if ( $fld_details || $params['filter'] ) {
+		if ( $fld_details || $inputFilters !== [] ) {
 			// TODO: Tell which parameter requires the permission
 			$this->checkUserRightsAny( 'abusefilter-log-detail' );
 		}
@@ -112,12 +113,9 @@ class QueryAbuseLog extends ApiQueryBase {
 		// Match permissions for viewing events on private filters to SpecialAbuseLog (bug 42814)
 		// @todo Avoid code duplication with SpecialAbuseLog::showList, make it so that, if hidden
 		// filters are specified, we only filter them out instead of failing.
-		if ( $params['filter'] ) {
-			if ( !is_array( $params['filter'] ) ) {
-				$params['filter'] = [ $params['filter'] ];
-			}
+		if ( $inputFilters !== [] ) {
 			$foundInvalid = false;
-			foreach ( $params['filter'] as $filter ) {
+			foreach ( $inputFilters as $filter ) {
 				try {
 					$searchFilters[] = GlobalNameUtils::splitGlobalName( $filter );
 				} catch ( InvalidArgumentException ) {
