@@ -623,6 +623,7 @@
 	"abusefilter-diff-backhistory": "Filtrer historik",
 	"abusefilter-diff-prev": "Ældre ændring",
 	"abusefilter-diff-next": "Nyere ændring",
+	"abusefilter-diff-error-cannot-view": "Du kan ikke se de ønskede versioner af filteret af følgende {{PLURAL:$2|årsag|årsager}}: $1",
 	"abusefilter-import-intro": "Du kan bruge denne grænseflade til at importere filtre fra andre wiki-websteder direkte.\nKlik på kilde wiki, \"{{int:abusefilter-edit-export}}\" under \"{{int:abusefilter-edit-tools}}\" i redigeringsgrænsefladen.\nKopiere fra tekstfeltet der vises, og indsætte det i denne tekstboks, og klik derefter på \"{{int:abusefilter-import-submit}}\".",
 	"abusefilter-import-submit": "Importer data",
 	"abusefilter-import-invalid-data": "De data, du forsøgte at importere, er ikke gyldige",

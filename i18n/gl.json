@@ -611,6 +611,7 @@
 	"abusefilter-diff-backhistory": "Historial do filtro",
 	"abusefilter-diff-prev": "Edición máis vella",
 	"abusefilter-diff-next": "Edición máis nova",
+	"abusefilter-diff-error-cannot-view": "Non podes ver as versión solicitadas deste filtro {{PLURAL:$2|polo seguinte motivo|polos seguintes motivos}}: $1",
 	"abusefilter-import-intro": "Pode empregar esta interface para importar filtros doutros wikis.\nNo wiki de orixe, prema en «{{int:abusefilter-edit-export}}» baixo a opción «{{int:abusefilter-edit-tools}}» na interface de edición.\nCopie a caixa de texto que aparece e péguea nestoutra caixa de texto, logo prema en «{{int:abusefilter-import-submit}}»,",
 	"abusefilter-import-submit": "Importar os datos",
 	"abusefilter-import-invalid-data": "Os datos que intentou importar non son válidos",
