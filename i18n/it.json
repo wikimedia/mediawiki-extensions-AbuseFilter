@@ -31,7 +31,8 @@
 			"Valepert",
 			"Wim b",
 			"Ximo17",
-			"Selven"
+			"Selven",
+			"GpieroMW"
 		]
 	},
 	"abusefilter-desc": "Applica un'euristica automatica alle modifiche.",
@@ -243,7 +244,7 @@
 	"abusefilter-edit-save": "Salva filtro",
 	"abusefilter-edit-id": "ID filtro:",
 	"abusefilter-edit-switch-editor": "Cambia editor",
-	"abusefilter-edit-description": "Descrizione:\n:''(visibile pubblicamente)''",
+	"abusefilter-edit-description": "Descrizione:<br>''(visibile pubblicamente)''",
 	"abusefilter-edit-field-description": "descrizione",
 	"abusefilter-edit-group": "Gruppo filtri:",
 	"abusefilter-edit-flags": "Opzioni:",
@@ -255,8 +256,7 @@
 	"abusefilter-edit-protected-variable-already-protected": "I dettagli di questo filtro sono nascosti agli utenti che non possono visualizzare variabili protette",
 	"abusefilter-edit-protected-help-message": "I dettagli di questo filtro saranno nascosti agli utenti che non possono visualizzare variabili protette. Questa azione è permanente e non può essere annullata.",
 	"abusefilter-edit-global": "Filtro globale",
-	"abusefilter-edit-rules": "Condizioni:",
-	"abusefilter-edit-field-conditions": "condizioni",
+	"abusefilter-edit-rules": "Regole:<br>''([https://www.mediawiki.org/wiki/Special:MyLanguage/Extension:AbuseFilter/Rules_format documentazione])''",
 	"abusefilter-edit-notes": "Note:",
 	"abusefilter-edit-lastmod": "Ultima modifica al filtro:",
 	"abusefilter-edit-lastmod-text": "$1 da parte di $2",
@@ -613,7 +613,6 @@
 	"abusefilter-diff-item": "Elemento",
 	"abusefilter-diff-version": "Versione del $1, {{GENDER:$3|autore|autrice|autore/trice}} $2",
 	"abusefilter-diff-info": "Informazioni di base",
-	"abusefilter-diff-pattern": "Condizioni dei filtri",
 	"abusefilter-diff-invalid": "Impossibile caricare le versioni richieste",
 	"abusefilter-diff-backhistory": "Cronologia del filtro",
 	"abusefilter-diff-prev": "Differenza precedente",

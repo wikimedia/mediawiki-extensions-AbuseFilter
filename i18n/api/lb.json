@@ -7,7 +7,7 @@
 	},
 	"apihelp-abusefilterchecksyntax-example-1": "Syntax vun engem valabele Filter nokucken",
 	"apihelp-abusefilterchecksyntax-example-2": "Syntax vun engem net-valabele Filter nokucken",
-	"apihelp-abusefilterunblockautopromote-param-user": "Benotzernumm vum Benotzer dem seng Spär dir ophiewe wëllt.",
+	"apihelp-abusefilterunblockautopromote-param-user": "Benotzernumm vum Benotzer, deen Dir entspäre wëllt.",
 	"apihelp-query+abusefilters-summary": "Detailer vun de Mëssbrauchsfiltere weisen",
 	"apihelp-query+abusefilters-example-2": "E puer Detailer iwwer Filtere weisen",
 	"apihelp-query+abuselog-example-1": "Rezent Logbuchanträg weisen",
