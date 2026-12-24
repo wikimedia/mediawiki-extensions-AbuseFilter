@@ -26,7 +26,8 @@
 			"Teslaton",
 			"TheMatto58",
 			"Urbanecm",
-			"Vks"
+			"Vks",
+			"WikipedistaOndra"
 		]
 	},
 	"abusefilter-desc": "Podrobuje editace automatickým heuristikám",
@@ -612,6 +613,8 @@
 	"abusefilter-blocked-domains-invalid-entry": "Záznam $1 v JSONu je neplatný – mělo by jít o objekt pouze s klíči 'domain' a 'notes' (oboje řetězce).",
 	"abusefilter-blocked-domains-domain-added-comment": "přidání blokované externí domény $1 s poznámkami: $2",
 	"abusefilter-blocked-domains-domain-removed-comment": "odebrání blokované externí domény $1 s poznámkami: $2",
+	"abusefilter-blocked-domains-allowlist-domain-header": "Doména / URL",
+	"abusefilter-blocked-domains-allowlist-remove-submit": "Odebrat ze seznamu povolených",
 	"log-description-abusefilterprivatedetails": "Tento záznam ukazuje seznam pokusů uživatele prohlédnout si soukromé detaily protokolu zneužití.",
 	"log-description-abusefilterblockeddomainhit": "Tyto záznamy sledují shody se [[Special:BlockedExternalDomains|seznamem blokovaných domén]].",
 	"abusefilter-noreason": "Varování: K prohlížení soukromých detailů tohoto záznamu musíte uvést důvod.",
@@ -631,6 +634,7 @@
 	"abusefilter-protected-vars-log-name": "Protokol proměnných chráněných filtrem proti zneužití",
 	"abusefilter-protected-vars-log-header": "Toto je protokol:\n# Zobrazení chráněných proměnných v podrobnostech protokolu\n# Změn úrovní přístupu uživatelů pro prohlížení chráněných proměnných",
 	"log-action-filter-abusefilter-protected-vars": "Typ akce:",
+	"log-action-filter-abusefilter-protected-vars-change-access": "Změnit přístup",
 	"communityconfiguration-blockeddomain-title": "Blokované externí domény",
 	"communityconfiguration-blockeddomain-description": "Seznam externích domén, na které nelze odkazovat."
 }
