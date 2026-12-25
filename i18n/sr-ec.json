@@ -547,6 +547,7 @@
 	"abusefilter-view-privatedetails-reason": "Разлог за приступање приватним детаљима:",
 	"abusefilter-log-details-id": "ID дневника",
 	"blockedexternaldomains": "Блокирани спољни домени",
+	"blockedexternaldomainsallowlist": "Дозвољени спољни домени",
 	"abusefilter-blocked-domains-title": "Блокирани спољни домени",
 	"abusefilter-blocked-domains-intro": "Спољашње везе које се поклапају са овим списком ће бити блокиране када се додају на страницу. Ови домени се чувају у [[MediaWiki:BlockedExternalDomains.json]]. Покушаји додавања ових линкова се бележи у [[Special:Log/abusefilterblockeddomainhit]].",
 	"abusefilter-blocked-domains-add-heading": "Додај нови домен за блокаду",
