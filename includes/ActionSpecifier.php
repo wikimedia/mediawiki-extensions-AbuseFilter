@@ -3,7 +3,7 @@
 namespace MediaWiki\Extension\AbuseFilter;
 
 use InvalidArgumentException;
-use MediaWiki\Linker\LinkTarget;
+use MediaWiki\Title\LinkTarget;
 use MediaWiki\User\UserIdentity;
 
 /**

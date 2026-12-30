@@ -5,7 +5,7 @@ namespace MediaWiki\Extension\AbuseFilter\Tests\Unit\Consequences;
 use MediaWiki\Extension\AbuseFilter\ActionSpecifier;
 use MediaWiki\Extension\AbuseFilter\Consequences\Parameters;
 use MediaWiki\Extension\AbuseFilter\Filter\ExistingFilter;
-use MediaWiki\Linker\LinkTarget;
+use MediaWiki\Title\LinkTarget;
 use MediaWiki\User\UserIdentity;
 use MediaWikiUnitTestCase;
 

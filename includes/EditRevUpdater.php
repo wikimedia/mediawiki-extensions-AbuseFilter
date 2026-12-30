@@ -3,12 +3,12 @@
 namespace MediaWiki\Extension\AbuseFilter;
 
 use InvalidArgumentException;
-use MediaWiki\Linker\LinkTarget;
 use MediaWiki\Page\WikiPage;
 use MediaWiki\Revision\RevisionLookup;
 use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Session\Session;
 use MediaWiki\Session\SessionManager;
+use MediaWiki\Title\LinkTarget;
 use Wikimedia\Rdbms\LBFactory;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
 
