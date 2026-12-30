@@ -617,7 +617,7 @@
 	"abusefilter-diff-item": "Item",
 	"abusefilter-diff-version": "Versie van $1 {{GENDER:$3|door}} $2",
 	"abusefilter-diff-info": "Basisgegevens",
-	"abusefilter-diff-invalid": "Het was niet mogelijk de gevraagde versies op te halen",
+	"abusefilter-diff-invalid": "Het was niet mogelijk de gevraagde versies op te halen.",
 	"abusefilter-diff-backhistory": "Filtergeschiedenis",
 	"abusefilter-diff-prev": "Oudere wijziging",
 	"abusefilter-diff-next": "Nieuwere wijziging",
