@@ -184,6 +184,8 @@
 	"abusefilter-list-options-search-like": "обична претрага",
 	"abusefilter-list-options-search-rlike": "регуларни израз",
 	"abusefilter-list-options-search-irlike": "регуларни израз (без разликовања малих и великих слова)",
+	"abusefilter-list-options-searchfields-rules": "Правила",
+	"abusefilter-list-options-searchfields-notes": "Напомене",
 	"abusefilter-list-invalid-searchmode": "Наведени режим претраге није важећи.",
 	"abusefilter-list-options-submit": "Ажурирај",
 	"abusefilter-tools-text": "Овде се налазе алатке које су корисне за састављање и преправку филтерâ злоупотреба.",
@@ -585,8 +587,10 @@
 	"logentry-abusefilter-protected-vars-change-access-enable": "$1 је {{GENDER:$2|омогућио|омогућила}} себи приступ заштићеним променљивама",
 	"logentry-abusefilter-protected-vars-change-access-disable": "$1 је {{GENDER:$2|онемогућио|онемогућила}} себи приступ заштићеним променљивама",
 	"logentry-abusefilter-protected-vars-view-protected-var-value": "$1 је {{GENDER:$2|видео|видела}} заштићене променљиве повезане са $3",
+	"logentry-abusefilter-protected-vars-view-protected-var-value-varnames": "$1 је {{GENDER:$2|погледао|погледала}} {{PLURAL:$4|заштићену променљиву повезану|заштићене променљиве повезане}} са $3: $5",
 	"log-action-filter-abusefilter-protected-vars": "Врста радње:",
 	"log-action-filter-abusefilter-protected-vars-change-access": "Промени приступ",
 	"communityconfiguration-blockeddomain-title": "Блокирани спољни домени",
-	"communityconfiguration-blockeddomain-description": "Списак спољашњих веза које не могу бити додате."
+	"communityconfiguration-blockeddomain-description": "Списак спољашњих веза које не могу бити додате.",
+	"communityconfiguration-blockeddomainallowlist-title": "Дозвољни спољни домени"
 }
