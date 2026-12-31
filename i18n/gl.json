@@ -241,7 +241,7 @@
 	"abusefilter-edit-action-blockautopromote": "Revogar o estado de usuario autoconfirmado",
 	"abusefilter-edit-action-degroup": "Eliminar o usuario de todos os grupos con privilexios",
 	"abusefilter-edit-action-block": "Bloquear o usuario e/ou o enderezo IP fronte á edición",
-	"abusefilter-edit-action-blocktalk": "Impedir que o usuario ou o enderezo IP editen a sua propria páxina de conversa",
+	"abusefilter-edit-action-blocktalk": "Impedir que o usuario ou o enderezo IP editen a súa propia páxina de conversa",
 	"abusefilter-edit-action-throttle": "Desencadear as accións só se o usuario se salta un límite",
 	"abusefilter-edit-action-rangeblock": "Bloquear o rango IP respectivo do que é orixinario o usuario",
 	"abusefilter-edit-action-tag": "Etiquetar a edición para unha revisión posterior",
