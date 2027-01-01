@@ -161,6 +161,7 @@
 	"abusefilter-list-limit": "จำนวนต่อหน้า:",
 	"abusefilter-list-lastmodified": "ปรับเปลี่ยนล่าสุด",
 	"abusefilter-list-group": "กลุ่มตัวกรอง",
+	"abusefilter-suppressed": "ถูกระงับ",
 	"abusefilter-hidden": "ส่วนตัว",
 	"abusefilter-unhidden": "สาธารณะ",
 	"abusefilter-enabled": "เปิดใช้งาน",

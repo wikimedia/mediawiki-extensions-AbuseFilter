@@ -555,6 +555,7 @@
 	"abusefilter-test-rules-section": "قوانینی برای آزمایش",
 	"abusefilter-test-options-section": "گزینه‌های جستجو",
 	"abusefilter-test-legend": "آزمایش پالایه",
+	"abusefilter-test-loadfilter": "بارگذاری پالایه برپایهٔ شناسه:",
 	"abusefilter-test-loadfilter-load": "بارگیری",
 	"abusefilter-test-submit": "آزمایش",
 	"abusefilter-test-user": "تغییرات کاربر:",
