@@ -591,6 +591,7 @@
 	"logentry-abusefilter-protected-vars-change-access-enable": "$1 је {{GENDER:$2|омогућио|омогућила}} себи приступ заштићеним променљивама",
 	"logentry-abusefilter-protected-vars-change-access-disable": "$1 је {{GENDER:$2|онемогућио|онемогућила}} себи приступ заштићеним променљивама",
 	"logentry-abusefilter-protected-vars-view-protected-var-value": "$1 је {{GENDER:$2|видео|видела}} заштићене променљиве повезане са $3",
+	"logentry-abusefilter-protected-vars-view-protected-var-value-varnames": "$1 је {{GENDER:$2|погледао|погледала}} {{PLURAL:$4|заштићену променљиву повезану|заштићене променљиве повезане}} са $3: $5",
 	"log-action-filter-abusefilter-protected-vars": "Врста радње:",
 	"log-action-filter-abusefilter-protected-vars-change-access": "Промени приступ",
 	"communityconfiguration-blockeddomain-title": "Блокирани спољни домени",
